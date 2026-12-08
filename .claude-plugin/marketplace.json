@@ -1,0 +1,15 @@
+{
+  "name": "skill-lifecycle-marketplace",
+  "description": "Portable Agent Skills, local validation, feedback and lifecycle maintenance.",
+  "owner": {
+    "name": "Pending maintainer"
+  },
+  "plugins": [
+    {
+      "name": "marketplace-maintenance",
+      "source": "./plugins/marketplace-maintenance",
+      "description": "Maintain a cross-platform skill marketplace, from inventory and feedback through validation and release.",
+      "category": "Productivity"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Local state, private review, and build output
+.local/
+private-review/
+work/
+dist/
+build/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+node_modules/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.key
+*.p12
+*.pfx
+auth.json
+credentials.json

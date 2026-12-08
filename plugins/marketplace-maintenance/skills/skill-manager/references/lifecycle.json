@@ -1,0 +1,20 @@
+{
+  "skill": "skill-manager",
+  "plugin": "marketplace-maintenance",
+  "plugin_version": "0.1.0",
+  "marketplace": "skill-lifecycle-marketplace",
+  "status": "active",
+  "repository": null,
+  "source_path": "plugins/marketplace-maintenance/skills/skill-manager/SKILL.md",
+  "source_url": null,
+  "maintainer": {
+    "name": null,
+    "email": null
+  },
+  "license": null,
+  "release_branch": "main",
+  "tag_pattern": "marketplace-vMAJOR.MINOR.PATCH",
+  "issues_url": null,
+  "pull_requests_url": null,
+  "releases_url": null
+}

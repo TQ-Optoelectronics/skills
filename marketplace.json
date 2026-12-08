@@ -1,0 +1,28 @@
+{
+  "name": "skill-lifecycle-marketplace",
+  "display_name": "Skill Lifecycle Marketplace",
+  "github": {
+    "organization": null,
+    "repository": null,
+    "default_branch": "main",
+    "release_branch": "main"
+  },
+  "maintainer": {
+    "name": null,
+    "email": null
+  },
+  "license": null,
+  "plugins": {
+    "marketplace-maintenance": {
+      "version": "0.1.0",
+      "description": "Maintain a cross-platform skill marketplace, from inventory and feedback through validation and release.",
+      "category": "Productivity",
+      "status": "active",
+      "release_review": "pending",
+      "skills": [
+        "skill-manager"
+      ]
+    }
+  },
+  "description": "Portable Agent Skills, local validation, feedback and lifecycle maintenance."
+}

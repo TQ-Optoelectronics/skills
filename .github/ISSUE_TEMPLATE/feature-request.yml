@@ -1,0 +1,29 @@
+name: Feature Request
+description: Request a capability
+body:
+  - type: input
+    id: scope
+    attributes:
+      label: Skill, plugin and version
+      description: Use the installed lifecycle metadata when available.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform, version and operating system
+      description: Include install scope or client surface if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Description and desired behavior
+      description: Include current behavior, expected behavior, steps or proposed changes as relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Supporting evidence and compatibility impact
+      description: Share sanitized examples, tests or a link to relevant documentation.
