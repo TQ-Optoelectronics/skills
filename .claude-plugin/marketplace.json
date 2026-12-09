@@ -11,6 +11,18 @@
       "source": "./plugins/marketplace-maintenance",
       "description": "Maintain a cross-platform skill marketplace, from inventory and feedback through validation and release.",
       "category": "Productivity"
+    },
+    {
+      "name": "media-transcripts",
+      "source": "./plugins/media-transcripts",
+      "description": "Retrieve video captions or prepare local speech-to-text for YouTube, Douyin and local media.",
+      "category": "Research"
+    },
+    {
+      "name": "visual-reports",
+      "source": "./plugins/visual-reports",
+      "description": "Create evidence-based Traditional Chinese HTML reports and publish approved reports to a configured static site.",
+      "category": "Writing"
     }
   ]
 }

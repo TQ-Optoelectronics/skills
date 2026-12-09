@@ -4,7 +4,11 @@
 
 ## 可用 Plugins
 
-`marketplace-maintenance` 提供 `skill-manager`，協助維護者盤點、整理、封裝、測試與發布 Skill。清單含版本、用途、來源、維護者、聯絡方式及授權狀態。[目前清單](docs/catalog.md)
+- **Media Transcripts**（`media-transcripts`）提供 `extract-youtube-transcript` 和 `extract-video-transcript`。
+- **Visual Reports**（`visual-reports`）提供 `report-writing-policy`、`create-and-publish-report` 和 `publish-report`。
+- **Marketplace Maintenance**（`marketplace-maintenance`）提供維護清單用的 `skill-manager`。
+
+清單含版本、用途、來源、維護者、聯絡方式及授權狀態。[目前清單](docs/catalog.md)
 
 ## 安裝與使用
 

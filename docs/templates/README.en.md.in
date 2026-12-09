@@ -4,7 +4,10 @@ Distribute and maintain reusable skills across agent hosts. [繁體中文](READM
 
 ## Available Plugins
 
-`marketplace-maintenance` contains `skill-manager` for skill inventory, authoring, package validation, feedback triage and releases. The generated catalog lists versions, descriptions, maintainer contact and license status. [Catalog](docs/catalog.md)
+- **Media Transcripts** (`media-transcripts`) includes `extract-youtube-transcript` and `extract-video-transcript`.
+- **Visual Reports** (`visual-reports`) includes `report-writing-policy`, `create-and-publish-report` and `publish-report`.
+- **Marketplace Maintenance** (`marketplace-maintenance`) includes `skill-manager` for managing the catalog.
+The generated catalog lists versions, descriptions, maintainer contact and license status. [Catalog](docs/catalog.md)
 
 ## Install and use
 

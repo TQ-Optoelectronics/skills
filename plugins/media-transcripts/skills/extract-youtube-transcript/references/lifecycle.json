@@ -1,0 +1,21 @@
+{
+  "skill": "extract-youtube-transcript",
+  "plugin": "media-transcripts",
+  "plugin_version": "0.1.0",
+  "marketplace": "skill-lifecycle-marketplace",
+  "status": "active",
+  "repository": "https://github.com/TQ-Optoelectronics/skills",
+  "source_path": "plugins/media-transcripts/skills/extract-youtube-transcript/SKILL.md",
+  "source_url": "https://github.com/TQ-Optoelectronics/skills/blob/master/plugins/media-transcripts/skills/extract-youtube-transcript/SKILL.md",
+  "maintainer": {
+    "name": "CW-B-W",
+    "email": "cw.brad.wang@gmail.com"
+  },
+  "license": null,
+  "license_policy": "unlicensed",
+  "release_branch": "master",
+  "tag_pattern": "marketplace-vMAJOR.MINOR.PATCH",
+  "issues_url": "https://github.com/TQ-Optoelectronics/skills/issues",
+  "pull_requests_url": "https://github.com/TQ-Optoelectronics/skills/pulls",
+  "releases_url": "https://github.com/TQ-Optoelectronics/skills/releases"
+}

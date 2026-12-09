@@ -1,0 +1,83 @@
+"""Offline regression cases for the media transcript Skills; network is substituted only at yt-dlp."""
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+
+BASE = Path(__file__).resolve().parents[1] / "plugins/media-transcripts/skills"
+YOUTUBE = BASE / "extract-youtube-transcript/scripts"
+VIDEO = BASE / "extract-video-transcript/scripts"
+VTT = "WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nHello &amp; world.\n"
+SRT = "1\n00:00:01,000 --> 00:00:03,000\nHello &amp; world.\n"
+
+
+def script(folder, target):
+    sys.path.insert(0, str(folder))
+    try:
+        spec = importlib.util.spec_from_file_location(target, folder / (target + ".py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        sys.path.pop(0)
+
+
+class MediaTranscripts(unittest.TestCase):
+    def test_caption_conversion_for_vtt_and_srt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for scripts in (YOUTUBE, VIDEO):
+                for ext, value in (("vtt", VTT), ("srt", SRT)):
+                    source = Path(tmp) / f"fixture.{ext}"
+                    source.write_text(value, encoding="utf-8")
+                    result = Path(tmp) / "output.txt"
+                    subprocess.run([sys.executable, str(scripts / "sub2txt.py"), str(source),
+                                    "-o", str(result)], check=True, capture_output=True)
+                    self.assertEqual(result.read_text(encoding="utf-8").strip(), "Hello & world.")
+
+    def test_manual_caption_wins_over_automatic_and_translated(self):
+        for scripts, target in ((YOUTUBE, "fetch_youtube"), (VIDEO, "fetch_video")):
+            mod = script(scripts, target)
+            tracks = {"subtitles": {"en": [{"ext": "vtt", "url": "https://example.invalid/manual"}]},
+                      "automatic_captions": {
+                          "en": [{"ext": "vtt", "url": "https://example.invalid/auto"}],
+                          "zh-Hant": [{"ext": "vtt", "url": "https://example.invalid/auto?tlang=zh-Hant"}]}}
+            ordered = [item[0] for item in mod.tracks(tracks, ["zh-Hant", "en"])]
+            self.assertEqual(ordered, ["manual_caption", "automatic_caption", "translated_caption"])
+
+    def test_transcript_written_from_fixture_in_place_of_ytdlp(self):
+        for scripts, target in ((YOUTUBE, "fetch_youtube"), (VIDEO, "fetch_video")):
+            mod = script(scripts, target)
+            with tempfile.TemporaryDirectory() as temp:
+                out = Path(temp)
+                args = SimpleNamespace(url="https://youtu.be/abcdefghijk", platform="youtube", out=out,
+                                       langs="en", js_runtimes=None, cookies=None, cookies_from_browser=None)
+
+                def ytdlp(command):
+                    if "--dump-single-json" in command:
+                        return SimpleNamespace(stdout=json.dumps({"id": "abcdefghijk", "title": "Fixture",
+                            "subtitles": {"en": [{"ext": "vtt", "url": "https://example.invalid/fixture"}]}}))
+                    if "--load-info-json" in command:
+                        template = Path(command[command.index("-o") + 1])
+                        (template.parent / "caption.en.vtt").write_text(VTT)
+                        return SimpleNamespace(stdout="")
+                    self.fail(f"unexpected command: {command!r}")
+
+                with patch.object(mod, "run", side_effect=ytdlp):
+                    value, code = mod.fetch(args)
+                self.assertEqual(code, 0)
+                self.assertEqual(value["source"], "manual_caption")
+                self.assertEqual(Path(value["transcript"]).read_text().strip(), "Hello & world.")
+                self.assertEqual(Path(value["subtitle"]).read_text(), VTT)
+
+    def test_unknown_host_rejected_before_extraction(self):
+        for scripts, name in ((YOUTUBE, "fetch_youtube.py"), (VIDEO, "fetch_video.py")):
+            result = subprocess.run([sys.executable, str(scripts / name), "https://example.invalid/video"],
+                                    capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(b"video URL", result.stderr)

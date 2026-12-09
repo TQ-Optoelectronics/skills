@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "media-transcripts",
+  "version": "0.1.0",
+  "description": "Retrieve video captions or prepare local speech-to-text for YouTube, Douyin and local media.",
+  "author": {
+    "name": "CW-B-W",
+    "email": "cw.brad.wang@gmail.com"
+  },
+  "repository": "https://github.com/TQ-Optoelectronics/skills",
+  "homepage": "https://github.com/TQ-Optoelectronics/skills"
+}

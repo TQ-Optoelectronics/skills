@@ -29,6 +29,10 @@ class MarketplaceTest(unittest.TestCase):
         config["maintainer"] = {"name": None, "email": None}
         config["license"] = None
         config.pop("license_policy", None)
+        config["plugins"] = {"marketplace-maintenance": config["plugins"]["marketplace-maintenance"]}
+        for folder in (self.root / "plugins").iterdir():
+            if folder.is_dir() and folder.name not in config["plugins"]:
+                shutil.rmtree(folder)
         for plugin in config["plugins"].values():
             plugin["release_review"] = "pending"
             plugin.pop("review_sha256", None)

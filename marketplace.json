@@ -23,6 +23,31 @@
         "skill-manager"
       ],
       "review_sha256": "33ce6b0376e4e4e65d5d2161b4cb3033119553c3ede0d3679deccf09a5d318e9"
+    },
+    "media-transcripts": {
+      "version": "0.1.0",
+      "description": "Retrieve video captions or prepare local speech-to-text for YouTube, Douyin and local media.",
+      "category": "Research",
+      "status": "active",
+      "release_review": "approved",
+      "skills": [
+        "extract-video-transcript",
+        "extract-youtube-transcript"
+      ],
+      "review_sha256": "39f3b1888fea5737e713e6b45c4c9b1afabd1841af7edd30597ef8ec2230c721"
+    },
+    "visual-reports": {
+      "version": "0.1.0",
+      "description": "Create evidence-based Traditional Chinese HTML reports and publish approved reports to a configured static site.",
+      "category": "Writing",
+      "status": "active",
+      "release_review": "approved",
+      "skills": [
+        "report-writing-policy",
+        "create-and-publish-report",
+        "publish-report"
+      ],
+      "review_sha256": "3c438f6f08282dbe8d3d6d6d34fc9526187a45f53fabb44a23c0e334fcbcdcd5"
     }
   },
   "description": "Portable Agent Skills, local validation, feedback and lifecycle maintenance.",

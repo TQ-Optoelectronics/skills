@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影片報告標題</title>
+<style>
+:root{color-scheme:light;--maxw:1040px;--bg:#eff6f5;--bg2:#e3f0ee;--surface:#fff;--surface2:#f6faf9;--line:#cbdedb;--line2:#a8c5c0;--ink:#152d2c;--ink2:#344e4c;--ink3:#4d6966;--accent:#087568;--accent2:#8b5200;--accent3:#484c9d;--danger:#912d36;--fig-base:var(--bg2);--fig-line:var(--line2);--fig-dim:var(--ink3);--chip:var(--bg2);--glow:var(--bg2)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#122322;--bg2:#203835;--surface:#1a2f2d;--surface2:#223c39;--line:#41605c;--line2:#597b76;--ink:#effbf9;--ink2:#c6dbd8;--ink3:#a6bfbc;--accent:#7ee1d0;--accent2:#ffc47f;--accent3:#babbfc;--danger:#ff9fa7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.7 system-ui,sans-serif;overflow-wrap:anywhere}
+.hero,main,footer{width:min(100% - 32px,var(--maxw));margin-inline:auto}
+.hero{padding-block:2rem 1.5rem}.topbar,.toc{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}.topbar{justify-content:space-between}.brand,.kicker{color:var(--accent);font-weight:700}.kicker{margin-block:2rem .5rem}
+h1,h2,h3{line-height:1.25;text-wrap:balance}h1{font-size:clamp(2rem,6vw,4rem);margin:.25rem 0}h2{font-size:clamp(1.4rem,4vw,2.2rem);margin:.35rem 0 1rem}
+a{color:var(--accent)}button,.toc a{font:inherit;color:var(--accent);background:var(--surface);border:1px solid var(--line);padding:.3em .75em;border-radius:1em}.toc a{text-decoration:none}
+.lede{font-size:1.25rem;font-weight:700}.hero-meta,.lede-sub,.sec-sub,.src,footer{color:var(--ink3)}em,.n{color:var(--accent)}
+section{margin-block:1.5rem 2.5rem}.fig{margin:0;padding:clamp(1rem,3vw,2rem);border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
+.fig-cap{display:block;margin-block-end:1rem;font-weight:700}.cap,.cal{border-inline-start:.25rem solid var(--accent);padding-inline-start:.8rem}.disc{border-block-start:1px solid var(--line);padding-block:1rem}
+.fig-scroll{overflow-x:auto}.fig-scroll svg{min-width:600px;width:100%;display:block}.ovf-hint{color:var(--ink3);font-size:.85rem}
+.flow3,.vs,.cards,.kv,.tl,.chain{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.65rem}
+.fnode,.panel,.card,.layer,.rung,.tl-node,.lnk,.row,.kv>div{padding:.7rem;background:var(--surface2);border:1px solid var(--line);border-radius:.7rem}
+.arw{align-self:center;justify-self:center;color:var(--accent)}.tag,.lb,.sec-num{font-size:.85rem;color:var(--accent);font-weight:700}
+.fig p{margin:.3rem 0}.stack,.ladder,.rows{display:grid;gap:.5rem}.segs,.row{display:flex;flex-wrap:wrap;gap:.5rem}.seg,.bar{background:var(--chip);padding:.25rem}.bar i{display:block;height:.5rem;background:var(--accent)}.gl{columns:2}.gl dt{font-weight:700}.gl dd{margin:0 0 .5rem}
+.f-acc{fill:var(--accent)}.f-acc2{fill:var(--accent2)}.f-acc3{fill:var(--accent3)}.f-danger{fill:var(--danger)}.f-ink,.s-t,.s-num{fill:var(--ink)}.f-ink2,.s-t2{fill:var(--ink2)}.f-dim,.s-t3{fill:var(--fig-dim)}.f-base{fill:var(--fig-base)}.f-surface,.f-white{fill:var(--surface)}
+.st-acc{stroke:var(--accent)}.st-acc2{stroke:var(--accent2)}.st-acc3{stroke:var(--accent3)}.st-line,.st-div,.st-div2{stroke:var(--fig-line)}.st-ink{stroke:var(--ink)}.st-danger{stroke:var(--danger)}.sc-acc{stop-color:var(--accent)}.sc-acc2{stop-color:var(--accent2)}
+footer{padding-block:1rem 2rem}
+@media(max-width:760px){.flow3,.vs,.cards,.kv,.tl,.chain{grid-auto-flow:row}.arw{transform:rotate(90deg)}.gl{columns:1}}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="topbar"><div class="brand">影片報告</div><button id="tg" type="button" aria-pressed="false">深色模式</button></div>
+<div class="kicker">影片來源</div>
+<h1>影片報告標題</h1>
+<div class="hero-meta">講者 · 日期 · 影片長度</div>
+<p class="lede">用一句話回答讀者主要的問題。</p>
+<nav class="toc" aria-label="章節"><a href="#s1">章節標題</a></nav>
+</header>
+<main>
+<section id="s1">
+<h2>第一個論點的結論</h2>
+<figure class="fig">
+<figcaption class="fig-cap"><span class="n">01</span> 用圖說回答這個論點</figcaption>
+<div class="flow3">
+<div class="fnode"><b>起點</b><p>用短句交代背景。</p></div>
+<div class="arw" aria-hidden="true">→</div>
+<div class="fnode"><b>結果</b><p>描述關鍵變化。</p></div>
+</div>
+</figure>
+<p class="cap">補充理解圖表需要的一句話。</p>
+</section>
+</main>
+<footer>來源與逐字稿類型</footer>
+<script>
+const themeButton=document.querySelector('#tg');
+const setTheme=theme=>{
+  document.documentElement.dataset.theme=theme;
+  themeButton.setAttribute('aria-pressed',String(theme==='dark'));
+};
+try{if(localStorage.getItem('report-theme')==='dark')setTheme('dark')}catch{}
+themeButton.addEventListener('click',()=>{
+  const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  setTheme(theme);
+  try{localStorage.setItem('report-theme',theme)}catch{}
+});
+for(const frame of document.querySelectorAll('.fig-scroll')){
+  const hint=document.createElement('p');
+  hint.className='ovf-hint';
+  hint.textContent='可左右滑動';
+  frame.after(hint);
+  const update=()=>{hint.hidden=frame.scrollWidth<=frame.clientWidth};
+  new ResizeObserver(update).observe(frame);
+  update();
+}
+</script>
+</body>
+</html>
