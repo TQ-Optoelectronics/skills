@@ -5,8 +5,11 @@
 ## Mac Codex 圖形介面快速開始
 
 1. 在 **Codex Desktop** 側邊欄開啟 **Plugins**，選 **Plugins** 分頁。
-2. 點 **Add → Add a marketplace**。填入 **Source** `{{git_source}}` 和 **Git ref** `{{release_branch}}`，**Sparse paths** 留空，再點 **Add marketplace**。
-3. 在 **{{display_name}}** 市集中分別點 **media-transcripts** 和 **visual-reports** 的 **Install**，即可安裝五個 Skills。
+2. 點 **Add → Add a marketplace**，填入以下欄位。
+   - **Source** `{{git_source}}`
+   - **Git ref** `{{release_branch}}`
+   - **Sparse paths** 留空。
+3. 點 **Add marketplace**。在 **{{display_name}}** 市集中分別點 **media-transcripts** 和 **visual-reports** 的 **Install**，即可安裝五個 Skills。
 4. 開啟新的 Codex 對話，輸入 `$extract-youtube-transcript` 並選取 Skill，再貼上 YouTube 網址。撰寫圖解報告時可選 `$report-writing-policy`。
 
 ### 從 GitHub 更新

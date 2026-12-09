@@ -136,7 +136,7 @@ class MarketplaceTest(unittest.TestCase):
         self.assertTrue(meta["source_url"].endswith("/" + (SKILL / "SKILL.md").as_posix()))
         for readme in ("README.md", "README.en.md"):
             contents = (self.root / readme).read_text(encoding="utf-8")
-            self.assertIn("**Source** `sample-org/sample-repo`", contents)
+            self.assertIn("**Source** `https://github.com/sample-org/sample-repo.git`", contents)
             self.assertIn("**Git ref** `stable`", contents)
         self.run_tool("check")
 

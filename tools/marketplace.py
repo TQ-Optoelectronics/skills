@@ -308,7 +308,7 @@ def render(config):
     files[Path(".agents/plugins/marketplace.json")] = dump(codex)
     files[Path(".claude-plugin/marketplace.json")] = dump(claude)
     files[Path("docs/catalog.md")] = "\n".join(catalog).rstrip() + "\n"
-    git_source = repo.removeprefix("https://github.com/") if repo else "owner/repository"
+    git_source = repo + ".git" if repo else "https://github.com/owner/repository.git"
     for name in ("README.md", "README.en.md"):
         template = safe_path(Path("docs/templates") / (name + ".in")).read_text(encoding="utf-8")
         files[Path(name)] = (template.replace("{{display_name}}", config["display_name"])

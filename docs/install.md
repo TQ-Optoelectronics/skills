@@ -1,6 +1,6 @@
 # 安裝與更新 / Installing and updating
 
-On Mac, use **Plugins → Add → Add a marketplace** to register the GitHub source. For updates, use **Plugins → Settings → Marketplace → Upgrade**. The marketplace source and release branch are in the [Mac quick-start](../README.en.md#mac-quick-start-codex-desktop).
+On Mac, use **Plugins → Add → Add a marketplace** and paste the full Git URL into **Source**. For updates, use **Plugins → Settings → Marketplace → Upgrade**. The exact Git URL and branch are in the [Mac quick-start](../README.en.md#mac-quick-start-codex-desktop).
 
 | 操作 | Codex CLI / Desktop | Claude Code | ChatGPT 管理的 Marketplace |
 | --- | --- | --- | --- |

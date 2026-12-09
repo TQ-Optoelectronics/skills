@@ -5,8 +5,11 @@ Distribute and maintain reusable skills across agent hosts. [繁體中文](READM
 ## Mac quick-start (Codex Desktop)
 
 1. In **Codex Desktop**, open **Plugins** from the sidebar and select the **Plugins** tab.
-2. Click **Add → Add a marketplace**. Enter **Source** `TQ-Optoelectronics/skills` and **Git ref** `master`. Leave **Sparse paths** blank, then click **Add marketplace**.
-3. In the **Skill Lifecycle Marketplace** catalog, click **Install** for **media-transcripts** and **visual-reports**. Together they contain all five Skills.
+2. Click **Add → Add a marketplace** and enter these values.
+   - **Source** `https://github.com/TQ-Optoelectronics/skills.git`
+   - **Git ref** `master`
+   - **Sparse paths** Leave blank.
+3. Click **Add marketplace**. In the **Skill Lifecycle Marketplace** catalog, click **Install** for **media-transcripts** and **visual-reports**. Together they contain all five Skills.
 4. Start a new Codex chat. Type `$extract-youtube-transcript`, select the Skill, and paste a YouTube link. For an illustrated report, select `$report-writing-policy`.
 
 ### Update from GitHub
