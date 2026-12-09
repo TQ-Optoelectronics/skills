@@ -136,7 +136,8 @@ class MarketplaceTest(unittest.TestCase):
         self.assertTrue(meta["source_url"].endswith("/" + (SKILL / "SKILL.md").as_posix()))
         for readme in ("README.md", "README.en.md"):
             contents = (self.root / readme).read_text(encoding="utf-8")
-            self.assertIn("https://github.com/sample-org/sample-repo/archive/refs/heads/stable.zip", contents)
+            self.assertIn("**Source** `sample-org/sample-repo`", contents)
+            self.assertIn("**Git ref** `stable`", contents)
         self.run_tool("check")
 
     def test_yaml_duplicate_keys_fail_validation(self):
@@ -274,7 +275,7 @@ class MarketplaceTest(unittest.TestCase):
     def test_display_name_regenerates_localized_readme(self):
         self.run_tool("configure", "--name", "fixture-collection", "--display-name", "Fixture Collection")
         self.assertIn("# Fixture Collection", (self.root / "README.md").read_text(encoding="utf-8"))
-        self.assertIn("**Fixture Collection** in the marketplace picker",
+        self.assertIn("**Fixture Collection**",
                       (self.root / "README.en.md").read_text(encoding="utf-8"))
         self.assertEqual(self.read(CODEX)["name"], "fixture-collection")
 

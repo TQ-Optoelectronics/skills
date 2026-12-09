@@ -308,13 +308,12 @@ def render(config):
     files[Path(".agents/plugins/marketplace.json")] = dump(codex)
     files[Path(".claude-plugin/marketplace.json")] = dump(claude)
     files[Path("docs/catalog.md")] = "\n".join(catalog).rstrip() + "\n"
-    release_branch = quote(config["github"]["release_branch"], safe="/")
-    download_url = f"{repo}/archive/refs/heads/{release_branch}.zip" if repo else None
-    for name, label in (("README.md", "Marketplace ZIP"), ("README.en.md", "marketplace ZIP")):
+    git_source = repo.removeprefix("https://github.com/") if repo else "owner/repository"
+    for name in ("README.md", "README.en.md"):
         template = safe_path(Path("docs/templates") / (name + ".in")).read_text(encoding="utf-8")
-        source_zip = f"[{label}]({download_url})" if download_url else label
         files[Path(name)] = (template.replace("{{display_name}}", config["display_name"])
-                             .replace("{{source_zip}}", source_zip))
+                             .replace("{{git_source}}", git_source)
+                             .replace("{{release_branch}}", config["github"]["release_branch"]))
     return files
 
 

@@ -4,12 +4,14 @@ Distribute and maintain reusable skills across agent hosts. [繁體中文](READM
 
 ## Mac quick-start (Codex Desktop)
 
-1. Download the {{source_zip}} and double-click it in Finder to unzip it.
-2. In the ChatGPT desktop app, switch to **Codex**. Next to **Projects** in the sidebar, click **+**, then choose **Local → Next**. In **Source folders**, add the extracted folder that contains `README.md`, `marketplace.json`, and `plugins`. Click **Create project**.
-3. Quit the app with **⌘Q** and reopen it. Return to your local project and open **Plugins** from the sidebar. Choose **{{display_name}}** in the marketplace picker, then click **Install** for both **media-transcripts** and **visual-reports**. Together they contain all five Skills.
-4. Start a new chat from that project. Type `$extract-youtube-transcript`, select the Skill, and paste a YouTube link. For an illustrated report, select `$report-writing-policy`.
+1. In **Codex Desktop**, open **Plugins** from the sidebar and select the **Plugins** tab.
+2. Click **Add → Add a marketplace**. Enter **Source** `{{git_source}}` and **Git ref** `{{release_branch}}`. Leave **Sparse paths** blank, then click **Add marketplace**.
+3. In the **{{display_name}}** catalog, click **Install** for **media-transcripts** and **visual-reports**. Together they contain all five Skills.
+4. Start a new Codex chat. Type `$extract-youtube-transcript`, select the Skill, and paste a YouTube link. For an illustrated report, select `$report-writing-policy`.
 
-If the marketplace is missing, confirm the project points to the extracted root folder, then restart the app. [OpenAI's desktop marketplace guide](https://developers.openai.com/plugins/build/plugins#build-your-own-curated-plugin-list)
+### Update from GitHub
+
+Open **Plugins → Settings → Marketplace** and click **Upgrade** next to **{{display_name}}**. Codex fetches from `{{release_branch}}` and updates installed plugins when a newer package version is available. Start a new chat to use the refreshed Skills. Install any newly listed plugin you want from the catalog.
 
 ## Available Plugins
 
@@ -25,7 +27,7 @@ For Codex CLI, Claude Code, or Enterprise workspaces, see the [installation guid
 
 ## Update, roll back, or remove
 
-Ask the agent to identify the current version by reading installed `references/lifecycle.json`. When a public Release exists, use it to check the latest published version. Refresh the catalog first, then update the installed packages you want. Newly listed plugins need a separate install unless an administrator's policy installs them. Reload the session after updates. To roll back, identify and install from a trusted previous release or checkout using the host instructions. [Commands and platform limits](docs/install.md)
+Ask the agent to identify the current version by reading installed `references/lifecycle.json`. When a public Release exists, use it to check the latest published version. Refresh the catalog first, then update the installed packages you want. Newly listed plugins need a separate install unless an administrator's policy installs them. Reload the session after updates. For rollback, select a trusted previous release and follow the host instructions. [Commands and platform limits](docs/install.md)
 
 ## Feedback and contribution
 
