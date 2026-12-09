@@ -386,7 +386,7 @@ def file_safety(name, data, strict=False):
     label = str(name)
     path = PurePosixPath(label)
     if (set(path.parts) & (PRIVATE_NAMES | STANDARD_IGNORES) or path.name.lower() in
-            {"credentials.json", "auth.json", "id_rsa", "id_ed25519"}
+            {"credentials.json", "auth.json", "id_rsa", "id_ed25519", "publish-report.json", "tunnel.token"}
             or (path.name.startswith(".env") and path.name != ".env.example")
             or path.suffix.lower() in {".p12", ".pfx", ".key", ".pyc", ".sqlite", ".db"}):
         yield f"{label}: private, credential or generated file"

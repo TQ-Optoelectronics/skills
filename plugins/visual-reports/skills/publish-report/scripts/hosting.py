@@ -14,6 +14,7 @@ from urllib.request import urlopen
 KEY = r"[a-z0-9][a-z0-9._-]{0,79}"
 ROUTE = re.compile(rf"/({KEY})/({KEY})/(?:index\.html)?")
 LIMIT = 8_000_000
+SITE_FIELDS = ("root", "public_url", "project", "origin_url")
 
 
 def page(root, project, slug):
@@ -114,32 +115,126 @@ def site_url(value):
     return value.rstrip("/")
 
 
+def config_directory():
+    variable = "APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME"
+    configured = os.environ.get(variable)
+    return Path(configured).expanduser() if configured else Path.home() / ".config"
+
+
+def default_config():
+    return config_directory() / "skill-lifecycle-marketplace" / "publish-report.json"
+
+
+def read_settings(path):
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (json.JSONDecodeError, UnicodeError) as exc:
+        raise ValueError(f"Invalid JSON in {path}") from exc
+    if not isinstance(raw, dict) or not raw.keys() <= set(SITE_FIELDS):
+        raise ValueError(f"Unexpected setting in {path}")
+    if any(not isinstance(value, str) or not value.strip() for value in raw.values()):
+        raise ValueError(f"Publishing settings must be nonempty strings in {path}")
+    if "root" in raw:
+        raw["root"] = Path(raw["root"]).expanduser()
+        if not raw["root"].is_absolute():
+            raise ValueError(f"Use an absolute site root in {path}")
+    for field in ("public_url", "origin_url"):
+        if field in raw:
+            raw[field] = site_url(raw[field])
+    if "project" in raw:
+        raw["project"] = key(raw["project"])
+    return raw
+
+
+def write_private(path, content):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    handle = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    pending = Path(handle.name)
+    try:
+        with handle:
+            handle.write(content)
+        pending.replace(path)
+    finally:
+        pending.unlink(missing_ok=True)
+
+
+def save_settings(args):
+    values = {field: str(getattr(args, field)) for field in SITE_FIELDS if getattr(args, field, None) is not None}
+    write_private(args.config, (json.dumps(values, indent=2) + "\n").encode("utf-8"))
+    print(f"Saved publishing settings at {args.config}")
+
+
+def tunnel_origin(origin_url, port):
+    if origin_url:
+        current = urlsplit(origin_url)
+        if current.scheme != "http" or current.hostname != "127.0.0.1" or current.port is None:
+            raise ValueError("The managed Tunnel uses an HTTP origin on 127.0.0.1 with an explicit port")
+        if port is None:
+            port = current.port
+    if port is None:
+        port = 8000
+    if not 1 <= port <= 65535:
+        raise ValueError("Tunnel origin port must be between 1 and 65535")
+    return f"http://127.0.0.1:{port}", port
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, required=True, help="site directory containing public/")
+    parser.add_argument("--root", type=Path, help="site directory containing public/")
+    parser.add_argument("--config", type=Path, default=default_config(), help="local publishing settings file")
     commands = parser.add_subparsers(dest="command", required=True)
     server = commands.add_parser("serve")
     server.add_argument("--port", type=int, default=8000)
+    setup = commands.add_parser("configure", help="save personal publishing settings")
+    tunnel = commands.add_parser("install-tunnel", help="install user-level origin and Cloudflare Tunnel services")
+    tunnel.add_argument("--token-file", type=Path, required=True, help="path to the locally stored Cloudflare Tunnel token")
+    tunnel.add_argument("--port", type=int, help="loopback origin port (configured port or 8000)")
     publisher = commands.add_parser("publish")
     publisher.add_argument("html", type=Path)
-    publisher.add_argument("--project", type=key, required=True)
     publisher.add_argument("--slug", type=key, required=True)
-    publisher.add_argument("--public-url", required=True, type=site_url)
-    publisher.add_argument("--origin-url", type=site_url)
+    for command in (setup, publisher):
+        command.add_argument("--project", type=key)
+        command.add_argument("--public-url", type=site_url)
+        command.add_argument("--origin-url", type=site_url)
     publisher.add_argument("--replace", action="store_true")
-    publisher.add_argument("--verify", action="store_true")
+    publisher.add_argument("--verify", action=argparse.BooleanOptionalAction, default=None)
     args = parser.parse_args()
-    args.root = args.root.resolve()
     try:
+        args.config = args.config.expanduser().resolve()
+        saved = read_settings(args.config)
+        for field in SITE_FIELDS:
+            if getattr(args, field, None) is None:
+                setattr(args, field, saved.get(field))
+        required = ("root",) if args.command == "serve" else ("root", "public_url", "project")
+        missing = ["--" + field.replace("_", "-") for field in required if getattr(args, field) is None]
+        if missing:
+            parser.error(f"Missing {', '.join(missing)}. Supply the settings with configure first.")
+        args.root = args.root.expanduser().resolve()
         if args.command == "serve":
             serve(args.root, args.port)
+        elif urlsplit(args.public_url).scheme != "https":
+            parser.error("--public-url requires HTTPS")
+        elif args.command == "configure":
+            save_settings(args)
+        elif args.command == "install-tunnel":
+            from tunnel import install_services
+
+            if "root" not in saved or args.root != saved["root"].resolve():
+                parser.error("Run configure with the site root before installing the Tunnel")
+            args.origin_url, port = tunnel_origin(args.origin_url, args.port)
+            install_services(config_directory().resolve(), default_config().parent.resolve() / "tunnel",
+                             args.config, args.token_file, Path(__file__).resolve(), port)
+            save_settings(args)
+            print(f"User services installed and origin ready. Check the connector and route {args.public_url} to {args.origin_url} in Cloudflare.")
         else:
-            if urlsplit(args.public_url).scheme != "https":
-                parser.error("--public-url requires HTTPS")
+            if args.verify is None:
+                args.verify = "origin_url" in saved
             if args.verify and args.origin_url is None:
                 parser.error("--verify requires --origin-url")
             publish(args)
-    except (OSError, URLError, ValueError) as exc:
+    except (OSError, URLError, ValueError, argparse.ArgumentTypeError) as exc:
         parser.exit(1, f"{exc}\n")
 
 

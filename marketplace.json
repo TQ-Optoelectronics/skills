@@ -37,7 +37,7 @@
       "review_sha256": "39f3b1888fea5737e713e6b45c4c9b1afabd1841af7edd30597ef8ec2230c721"
     },
     "visual-reports": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Create evidence-based Traditional Chinese HTML reports and publish approved reports to a configured static site.",
       "category": "Writing",
       "status": "active",
@@ -47,7 +47,7 @@
         "create-and-publish-report",
         "publish-report"
       ],
-      "review_sha256": "3c438f6f08282dbe8d3d6d6d34fc9526187a45f53fabb44a23c0e334fcbcdcd5"
+      "review_sha256": "16d62cd8d7143c8a1862ea1c726e5ad8f19ae7e462b70565290c6c7a86f80fd2"
     }
   },
   "description": "Portable Agent Skills, local validation, feedback and lifecycle maintenance.",

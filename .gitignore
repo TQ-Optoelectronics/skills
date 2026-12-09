@@ -19,3 +19,6 @@ node_modules/
 *.pfx
 auth.json
 credentials.json
+# Per-user report hosting state
+publish-report.json
+tunnel.token

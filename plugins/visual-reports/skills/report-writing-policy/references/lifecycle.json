@@ -1,7 +1,7 @@
 {
   "skill": "report-writing-policy",
   "plugin": "visual-reports",
-  "plugin_version": "0.1.0",
+  "plugin_version": "0.2.0",
   "marketplace": "skill-lifecycle-marketplace",
   "status": "active",
   "repository": "https://github.com/TQ-Optoelectronics/skills",

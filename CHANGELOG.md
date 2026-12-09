@@ -4,6 +4,12 @@
 
 Future changes are recorded here, with the associated plugin and any compatibility or migration impact.
 
+## 0.3.0 · 2026-12-09
+
+- Visual Reports 0.2.0 remembers the personal site folder, HTTPS URL, default project and optional origin in a per-user JSON settings file.
+- Cloudflare Tunnel is the default hosting setup. The opt-in installer creates a user-level service on Linux and a LaunchAgent on macOS, with a separate private token file.
+- Existing publishing flags can override saved settings for a single report.
+
 ## 0.2.0 · 2026-12-09
 
 - Add `media-transcripts` 0.1.0 with the original YouTube and video transcript Skills.
