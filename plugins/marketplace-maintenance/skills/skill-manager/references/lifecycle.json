@@ -4,17 +4,17 @@
   "plugin_version": "0.1.0",
   "marketplace": "skill-lifecycle-marketplace",
   "status": "active",
-  "repository": null,
+  "repository": "https://github.com/TQ-Optoelectronics/skills",
   "source_path": "plugins/marketplace-maintenance/skills/skill-manager/SKILL.md",
-  "source_url": null,
+  "source_url": "https://github.com/TQ-Optoelectronics/skills/blob/master/plugins/marketplace-maintenance/skills/skill-manager/SKILL.md",
   "maintainer": {
     "name": null,
     "email": null
   },
   "license": null,
-  "release_branch": "main",
+  "release_branch": "master",
   "tag_pattern": "marketplace-vMAJOR.MINOR.PATCH",
-  "issues_url": null,
-  "pull_requests_url": null,
-  "releases_url": null
+  "issues_url": "https://github.com/TQ-Optoelectronics/skills/issues",
+  "pull_requests_url": "https://github.com/TQ-Optoelectronics/skills/pulls",
+  "releases_url": "https://github.com/TQ-Optoelectronics/skills/releases"
 }

@@ -2,10 +2,10 @@
   "name": "skill-lifecycle-marketplace",
   "display_name": "Skill Lifecycle Marketplace",
   "github": {
-    "organization": null,
-    "repository": null,
-    "default_branch": "main",
-    "release_branch": "main"
+    "organization": "TQ-Optoelectronics",
+    "repository": "skills",
+    "default_branch": "master",
+    "release_branch": "master"
   },
   "maintainer": {
     "name": null,

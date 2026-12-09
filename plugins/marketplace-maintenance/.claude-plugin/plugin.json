@@ -1,5 +1,7 @@
 {
   "name": "marketplace-maintenance",
   "version": "0.1.0",
-  "description": "Maintain a cross-platform skill marketplace, from inventory and feedback through validation and release."
+  "description": "Maintain a cross-platform skill marketplace, from inventory and feedback through validation and release.",
+  "repository": "https://github.com/TQ-Optoelectronics/skills",
+  "homepage": "https://github.com/TQ-Optoelectronics/skills"
 }

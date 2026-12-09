@@ -2,7 +2,7 @@
 
 **Skill Lifecycle Marketplace** (`skill-lifecycle-marketplace`)
 
-**Repository** Pending / 待設定
+**Repository** https://github.com/TQ-Optoelectronics/skills
 
 **Maintainer** Pending / 待設定
 

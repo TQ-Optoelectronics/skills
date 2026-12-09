@@ -22,6 +22,17 @@ class MarketplaceTest(unittest.TestCase):
         self.root = Path(self.tmp.name) / "project with spaces"
         shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
         self.config = self.root / "marketplace.json"
+        # Exercises must start from the same unpublished state after real release configuration.
+        config = self.read("marketplace.json")
+        config["github"] = {"organization": None, "repository": None,
+                            "default_branch": "main", "release_branch": "main"}
+        config["maintainer"] = {"name": None, "email": None}
+        config["license"] = None
+        for plugin in config["plugins"].values():
+            plugin["release_review"] = "pending"
+            plugin.pop("review_sha256", None)
+        (self.root / "LICENSE").unlink(missing_ok=True)
+        self.write_config(config)
 
     def run_tool(self, *args, success=True):
         result = subprocess.run([sys.executable, "tools/marketplace.py", *args],
