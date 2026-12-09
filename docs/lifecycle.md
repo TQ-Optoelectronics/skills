@@ -1,8 +1,8 @@
 # Skill 生命週期 / Skill lifecycle
 
-同一資料夾的 `lifecycle.json` 是這份安裝包的身分資料。它提供 Skill、Plugin、安裝包版本、來源路徑、Repository、正式分支、維護者、Email 與授權。`null` 表示本機候選版尚未設定。宿主顯示 `local` 或快取路徑時，仍以這份資料中的 `plugin_version` 判斷包內版本。正常執行 Skill 時可略過本頁。
+同一資料夾的 `lifecycle.json` 是這份安裝包的身分資料。它提供 Skill、Plugin、安裝包版本、來源路徑、Repository、正式分支、維護者、Email 與授權。`license_policy: unlicensed` 表示該版本公開時未附授權條款。其他 `null` 欄位表示尚未設定。宿主顯示 `local` 或快取路徑時，仍以這份資料中的 `plugin_version` 判斷包內版本。正常執行 Skill 時可略過本頁。
 
-The adjacent `lifecycle.json` identifies this installed artifact. A null field means the local candidate has pending release information. Read these files on request for support, versioning, updating, rollback, feedback, or contribution.
+The adjacent `lifecycle.json` identifies this installed artifact. The `license_policy` value `unlicensed` records publication without a license grant. Other null fields indicate pending information. Read these files on request for support, versioning, updating, rollback, feedback, or contribution.
 
 ## 安裝、使用、更新與回退 / Install, use, update and roll back
 

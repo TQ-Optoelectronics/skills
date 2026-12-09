@@ -8,10 +8,11 @@
   "source_path": "plugins/marketplace-maintenance/skills/skill-manager/SKILL.md",
   "source_url": "https://github.com/TQ-Optoelectronics/skills/blob/master/plugins/marketplace-maintenance/skills/skill-manager/SKILL.md",
   "maintainer": {
-    "name": null,
-    "email": null
+    "name": "CW-B-W",
+    "email": "cw.brad.wang@gmail.com"
   },
   "license": null,
+  "license_policy": "unlicensed",
   "release_branch": "master",
   "tag_pattern": "marketplace-vMAJOR.MINOR.PATCH",
   "issues_url": "https://github.com/TQ-Optoelectronics/skills/issues",

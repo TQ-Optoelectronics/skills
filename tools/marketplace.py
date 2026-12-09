@@ -136,7 +136,8 @@ def repository_url(config):
 
 
 def validate_config(config):
-    keys(config, ("name", "display_name", "description", "github", "maintainer", "license", "plugins"), "marketplace")
+    keys(config, ("name", "display_name", "description", "github", "maintainer", "license", "plugins"),
+         "marketplace", ("license_policy",))
     require(slug(config["name"]), "invalid marketplace name")
     require(one_line(config["display_name"]), "invalid display_name")
     require(one_line(config["description"]), "invalid description")
@@ -156,6 +157,10 @@ def validate_config(config):
     require(maintainer["name"] is None or one_line(maintainer["name"]), "invalid maintainer.name")
     require(maintainer["email"] is None or matches(EMAIL, maintainer["email"]), "invalid maintainer.email")
     require(config["license"] is None or one_line(config["license"]), "invalid license")
+    license_policy = config.get("license_policy", "required")
+    require(license_policy in ("required", "unlicensed"), "invalid license_policy")
+    require(license_policy != "unlicensed" or config["license"] is None,
+            "an unlicensed release cannot declare a license identifier")
     require(isinstance(config["plugins"], dict) and bool(config["plugins"]), "plugins must be nonempty")
     installed_names = set()
     for name, plugin in config["plugins"].items():
@@ -239,12 +244,15 @@ def render(config):
     codex = {"name": config["name"], "interface": {"displayName": config["display_name"]}, "plugins": []}
     claude = {"name": config["name"], "description": config["description"], "owner": owner, "plugins": []}
     files = {}
+    license_policy = config.get("license_policy", "required")
+    license_display = config["license"] or ("Unlicensed / 未提供授權" if license_policy == "unlicensed"
+                                           else "Pending / 待確認")
     catalog = ["# Plugin 和 Skill 清單 / Plugin and skill catalog", "",
                f'**{config["display_name"]}** (`{config["name"]}`)', "",
                f'**Repository** {repo or "Pending / 待設定"}', "",
                f'**Maintainer** {maintainer["name"] or "Pending / 待設定"}', "",
                f'**Email** {maintainer["email"] or "Pending / 待設定"}', "",
-               f'**License** {config["license"] or "Pending / 待確認"}', ""]
+               f"**License** {license_display}", ""]
     lifecycle = safe_path(Path("docs/lifecycle.md")).read_text(encoding="utf-8")
     for name, plugin in sorted(config["plugins"].items()):
         base = Path("plugins") / name
@@ -287,7 +295,7 @@ def render(config):
             metadata = {"skill": skill, "plugin": name, "plugin_version": version,
                         "marketplace": config["name"], "status": plugin["status"], "repository": repo,
                         "source_path": entry.as_posix(), "source_url": entry_url,
-                        "maintainer": maintainer, "license": config["license"],
+                        "maintainer": maintainer, "license": config["license"], "license_policy": license_policy,
                         "release_branch": config["github"]["release_branch"],
                         "tag_pattern": "marketplace-vMAJOR.MINOR.PATCH",
                         "issues_url": f"{repo}/issues" if repo else None,
@@ -576,6 +584,18 @@ def tag_errors(config, target_tag, revision):
                     yield f"{name}: changed package would reuse a released version ({tag})"
 
 
+def release_license(config):
+    path = safe_path(Path("LICENSE"))
+    if config.get("license_policy") == "unlicensed":
+        require(not path.exists(), "an unlicensed release cannot include a root LICENSE")
+        return b""
+    require(config["license"] and path.is_file(),
+            "license is pending: supply an approved identifier and LICENSE text or explicitly choose --unlicensed")
+    data = path.read_bytes()
+    require(data.strip(), "license is pending: LICENSE must contain the approved text")
+    return data
+
+
 def readiness_errors(config, tag=None, revision=None):
     github = config["github"]
     for scope, fields in (("github", ("organization", "repository")), ("maintainer", ("name", "email"))):
@@ -586,10 +606,11 @@ def readiness_errors(config, tag=None, revision=None):
     if email and (email.rsplit("@", 1)[-1].lower() in {"example.com", "example.org", "example.net"}
                   or email.lower().endswith((".invalid", ".test", ".example", ".localhost"))):
         yield "maintainer.email uses a placeholder domain"
-    license_path = safe_path(Path("LICENSE"))
-    license_data = license_path.read_bytes() if license_path.is_file() else b""
-    if not config["license"] or not license_data.strip():
-        yield "license is pending: approved identifier and LICENSE text are required"
+    try:
+        license_data = release_license(config)
+    except Invalid as exc:
+        license_data = b""
+        yield str(exc)
     for name, plugin in config["plugins"].items():
         if plugin["release_review"] != "approved":
             yield f"{name}: release review pending (source, rights, privacy and capabilities)"
@@ -610,7 +631,7 @@ def readiness_errors(config, tag=None, revision=None):
         committed = json.loads(git("show", f"{revision}:{CONFIG.as_posix()}"), object_pairs_hook=object_pairs)
         if committed != config:
             yield "marketplace settings differ from the committed release snapshot"
-        if license_data and git("show", f"{revision}:LICENSE", allowed=(0, 128)) != license_data:
+        if git("show", f"{revision}:LICENSE", allowed=(0, 128)) != license_data:
             yield "LICENSE differs from the committed release snapshot"
         for name, plugin in config["plugins"].items():
             if plugin["release_review"] == "approved":
@@ -642,7 +663,7 @@ def archives(config, out, revision=None):
     require(not out.is_relative_to(ROOT) or out.is_relative_to(ROOT / "dist"),
             "package output inside this project must be under dist/")
     require(out != ROOT / "dist" or not (ROOT / "dist").is_symlink(), "dist must not be a symlink")
-    root_license = git("show", f"{revision}:LICENSE") if revision else None
+    root_license = git("show", f"{revision}:LICENSE") if revision and config["license"] else None
     entries = {}
     for plugin, info in sorted(config["plugins"].items()):
         base = Path("plugins") / plugin
@@ -683,10 +704,16 @@ def configure(config, args):
     for field, value in (("name", args.maintainer), ("email", args.email)):
         if value is not None:
             config["maintainer"][field] = value
-    if args.license is not None:
-        config["license"] = args.license
-    generated = render(config)
     license_target = safe_path(Path("LICENSE"))
+    if args.unlicensed:
+        require(args.license is None and args.license_file is None,
+                "--unlicensed cannot be combined with --license or --license-file")
+        require(not license_target.exists(), "review the existing LICENSE before switching to --unlicensed")
+        config.update(license=None, license_policy="unlicensed")
+    elif args.license is not None:
+        config["license"] = args.license
+        config.pop("license_policy", None)
+    generated = render(config)
     license_data = None
     if args.license_file is not None:
         require(config["license"], "an approved --license identifier is required with --license-file")
@@ -732,6 +759,7 @@ def main():
                           "maintainer", "email", "license", "default-branch", "release-branch"):
                 cmd.add_argument("--" + field)
             cmd.add_argument("--license-file", type=Path, help="copy approved license text into LICENSE")
+            cmd.add_argument("--unlicensed", action="store_true", help="record authorization to publish without a license")
             cmd.add_argument("--set-remote", action="store_true", help="add local origin only, with no network call")
     args = parser.parse_args()
     try:
@@ -745,16 +773,13 @@ def main():
             generate(generated)
         elif args.command == "record-review":
             require(args.plugin in config["plugins"], "unknown plugin for review")
-            license_path = safe_path(Path("LICENSE"))
-            require(config["license"] and license_path.is_file(), "review requires the approved LICENSE")
-            license_data = license_path.read_bytes()
-            require(license_data.strip(), "review requires nonempty LICENSE text")
+            license_data = release_license(config)
             check(config, generated, args)
             plugin = config["plugins"][args.plugin]
             plugin.update(release_review="approved",
                           review_sha256=review_digest(Path("plugins") / args.plugin, license_data))
             write(safe_path(CONFIG), dump(config).encode("utf-8"))
-            print(f"Recorded approval for {args.plugin} and the current LICENSE.")
+            print(f"Recorded approval for {args.plugin} and the current licensing decision.")
         else:
             revision = None
             if getattr(args, "release", False):

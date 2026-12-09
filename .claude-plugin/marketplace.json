@@ -2,7 +2,8 @@
   "name": "skill-lifecycle-marketplace",
   "description": "Portable Agent Skills, local validation, feedback and lifecycle maintenance.",
   "owner": {
-    "name": "Pending maintainer"
+    "name": "CW-B-W",
+    "email": "cw.brad.wang@gmail.com"
   },
   "plugins": [
     {

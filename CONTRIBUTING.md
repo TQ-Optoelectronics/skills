@@ -16,4 +16,4 @@
 4. Report the behavior change, test results, base version, compatibility impact and any required migrations. A patch against a trusted checkout can be generated with `git diff --binary HEAD -- plugins/path`. Use `git add -N -- path` for newly added files in that patch. Recipients review the patch and run `git apply --check` before applying.
 5. Share through Email or a PR. Confirm destination and attachments before sending or posting. Clearly identify AI-assisted changes and verify the content and dependencies yourself.
 
-Submit material you own or have permission to redistribute. Record upstream licenses and attribution obligations. A maintainer must clear contributions for the approved repository license and review test results before publishing. Use the [release workflow](docs/release.md) for role and branch details.
+Submit material you own or have permission to redistribute. Record upstream licenses and attribution obligations. A maintainer must clear contributions under the current repository licensing decision and review test results before publishing. Use the [release workflow](docs/release.md) for role and branch details.

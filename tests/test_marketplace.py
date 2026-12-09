@@ -28,6 +28,7 @@ class MarketplaceTest(unittest.TestCase):
                             "default_branch": "main", "release_branch": "main"}
         config["maintainer"] = {"name": None, "email": None}
         config["license"] = None
+        config.pop("license_policy", None)
         for plugin in config["plugins"].values():
             plugin["release_review"] = "pending"
             plugin.pop("review_sha256", None)
@@ -180,6 +181,22 @@ class MarketplaceTest(unittest.TestCase):
         self.commit("Remove history fixture")
         output = self.run_tool("readiness", success=False)
         self.assertRegex(output, r"history [a-f0-9]+ history-creds.txt: possible GitHub credential")
+
+    def test_explicit_unlicensed_release_contains_no_license(self):
+        import zipfile
+
+        self.git("init", "-b", "main")
+        self.run_tool("configure", "--organization", "test-org", "--repository", "test-project",
+                      "--maintainer", "Test Maintainer", "--email", "test-team@sample-domain.dev",
+                      "--unlicensed")
+        self.run_tool("record-review", "marketplace-maintenance")
+        self.commit("Approve this unlicensed snapshot")
+        self.run_tool("readiness", "--tag", "marketplace-v0.1.0")
+        out = Path(self.tmp.name) / "unlicensed release"
+        self.run_tool("package", "--release", "--tag", "marketplace-v0.1.0", "--out", str(out))
+        with zipfile.ZipFile(next(out.glob("*-plugin.zip"))) as package:
+            self.assertNotIn("LICENSE", package.namelist())
+            self.assertNotIn("license", json.loads(package.read("plugin.json")))
 
     def test_changed_package_requires_new_version_after_release(self):
         self.approved_project()

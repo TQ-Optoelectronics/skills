@@ -1,6 +1,6 @@
 # {{display_name}}
 
-A local release candidate for distributing and maintaining reusable skills across agent hosts. [繁體中文](README.md)
+Distribute and maintain reusable skills across agent hosts. [繁體中文](README.md)
 
 ## Available Plugins
 
@@ -31,7 +31,7 @@ Ask the agent to identify the current version by reading installed `references/l
 
 ## Feedback and contribution
 
-Ask for an email draft or a contribution patch. The contact in the catalog will be set before public release. If you have a GitHub account, issues and PRs are also available once the repository is published. Review content, destination and attachments before sending. [Contributing](CONTRIBUTING.md) · [Private security reporting](SECURITY.md) · [License status](LICENSE-PENDING.md)
+Ask for an email draft or a contribution patch. Use the contact in the catalog. If you have a GitHub account, issues and PRs are also available once the repository is published. Review content, destination and attachments before sending. [Contributing](CONTRIBUTING.md) · [Private security reporting](SECURITY.md) · [License status](LICENSE-PENDING.md)
 
 ## Maintainers
 

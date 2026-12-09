@@ -1,6 +1,6 @@
 # Skill Lifecycle Marketplace
 
-跨平台 Skills 與 Plugins 的安裝和維護來源。這份本機候選版可用於測試安裝、更新、回退及貢獻流程。[English](README.en.md)
+跨平台 Skills 與 Plugins 的安裝和維護來源。[English](README.en.md)
 
 ## 可用 Plugins
 
@@ -31,7 +31,7 @@ claude plugin list
 
 ## 回饋與貢獻
 
-可請 Agent 草擬 Email 或整理 patch。正式聯絡方式設定後會出現在 Catalog 和安裝包。具 GitHub 帳號者可自願使用 Issue 或 PR。寄送、公開投稿和附件上傳前，先確認內容與目的地。[貢獻方式](CONTRIBUTING.md) · [私人漏洞通報](SECURITY.md) · [授權狀態](LICENSE-PENDING.md)
+可請 Agent 草擬 Email 或整理 patch。聯絡方式見 Catalog 和安裝包。具 GitHub 帳號者可自願使用 Issue 或 PR。寄送、公開投稿和附件上傳前，先確認內容與目的地。[貢獻方式](CONTRIBUTING.md) · [私人漏洞通報](SECURITY.md) · [授權狀態](LICENSE-PENDING.md)
 
 ## 維護者
 

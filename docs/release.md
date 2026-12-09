@@ -4,14 +4,14 @@
 
 Use short-lived feature branches and a separate working copy. For a release candidate, bump affected plugin versions in `marketplace.json`, add a dated entry to [Changelog](../CHANGELOG.md), and regenerate. Keep the candidate branch reviewable and test from a disposable profile. `package` creates preview ZIPs even while release fields are pending.
 
-Before switching to GitHub-managed mode, collect the approved organization, repository, maintainer display name, public email, license identifier and complete license text. Choose public display and immutable marketplace slug before people install. The default and release branches both start as `main`.
+Before switching to GitHub-managed mode, collect the approved organization, repository, maintainer display name, public email, and an explicit licensing decision. Choose public display and immutable marketplace slug before people install. The default and release branches both start as `main`.
 
 ```text
 python tools/marketplace.py configure --organization <org> --repository <repo> --maintainer "<name>" --email <email> --license "<approved-license>" --license-file /path/to/approved-license-text
 python tools/marketplace.py check
 ```
 
-Add the required attribution notices. The configuration tool accepts the approved text as a UTF-8 file and protects an existing different `LICENSE` from replacement. After reviewing origin, redistribution rights, secrets, binary metadata, dependencies and external side effects, run `python tools/marketplace.py record-review <plugin>`. This records approval against the current package and license digest. Reapprove any changed payload. Supply `--set-remote` to `configure` after the maintainer authorizes configuring the local origin. The command creates only the local `origin` entry and requires an unused origin name. Confirm the actual remote and its existing content before any push.
+For a release the maintainer has explicitly approved without a license, use `--unlicensed` in place of the license arguments. Include applicable attribution notices. The configuration tool accepts the approved text as a UTF-8 file and protects an existing different `LICENSE` from replacement. After reviewing origin, redistribution rights, secrets, binary metadata, dependencies and external side effects, run `python tools/marketplace.py record-review <plugin>`. This records approval against the current package and licensing decision. Reapprove any changed payload. Supply `--set-remote` to `configure` after the maintainer authorizes configuring the local origin. The command creates only the local `origin` entry and requires an unused origin name. Confirm the actual remote and its existing content before any push.
 
 ## GitHub-managed
 

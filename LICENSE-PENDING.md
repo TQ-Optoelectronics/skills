@@ -1,3 +1,5 @@
-# License pending / 授權待確認
+# License status / 授權狀態
 
-The formal license and rights to public redistribution are pending maintainer approval. The local candidate is provided for review. An approved license identifier in `marketplace.json`, the complete approved `LICENSE` text and recorded plugin release reviews are required by the local release gate. Include any third-party attribution and component notices required by upstream terms.
+The first publication is unlicensed by maintainer decision. This repository publishes the source without a license grant. The generated catalog records the current status. If the maintainer adopts a license later, configure its identifier and approved text, review the affected packages, and release a new version.
+
+首版依維護者決定公開原始碼，未附授權條款。實際狀態以套件清單為準。

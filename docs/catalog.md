@@ -4,11 +4,11 @@
 
 **Repository** https://github.com/TQ-Optoelectronics/skills
 
-**Maintainer** Pending / 待設定
+**Maintainer** CW-B-W
 
-**Email** Pending / 待設定
+**Email** cw.brad.wang@gmail.com
 
-**License** Pending / 待確認
+**License** Unlicensed / 未提供授權
 
 ## marketplace-maintenance · 0.1.0
 

@@ -8,8 +8,8 @@
     "release_branch": "master"
   },
   "maintainer": {
-    "name": null,
-    "email": null
+    "name": "CW-B-W",
+    "email": "cw.brad.wang@gmail.com"
   },
   "license": null,
   "plugins": {
@@ -18,11 +18,13 @@
       "description": "Maintain a cross-platform skill marketplace, from inventory and feedback through validation and release.",
       "category": "Productivity",
       "status": "active",
-      "release_review": "pending",
+      "release_review": "approved",
       "skills": [
         "skill-manager"
-      ]
+      ],
+      "review_sha256": "33ce6b0376e4e4e65d5d2161b4cb3033119553c3ede0d3679deccf09a5d318e9"
     }
   },
-  "description": "Portable Agent Skills, local validation, feedback and lifecycle maintenance."
+  "description": "Portable Agent Skills, local validation, feedback and lifecycle maintenance.",
+  "license_policy": "unlicensed"
 }
