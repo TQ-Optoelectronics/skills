@@ -12,6 +12,7 @@ import sys
 import time
 
 from hosting import write_private
+from cloudflared_install import resolve_cloudflared
 
 
 MANAGED = "Managed by the publish-report Skill"
@@ -148,39 +149,20 @@ def launchd_actions(manager, domain, paths):
     return start, stop, restore
 
 
-def install_services(config_home, managed, config, token_file, publisher, port):
+def install_services(config_home, managed, config, token_file, publisher, port, profile_contents,
+                     *, update_cloudflared=False):
     if not (sys.platform.startswith("linux") or sys.platform == "darwin"):
         raise ValueError("User-level Tunnel setup is supported on Linux with systemd and on macOS")
-    cloudflared = executable("cloudflared")
-    try:
-        help_text = subprocess.run([cloudflared, "tunnel", "run", "--help"],
-                                   capture_output=True, timeout=10)
-    except subprocess.TimeoutExpired as exc:
-        raise ValueError("Could not check cloudflared --token-file support") from exc
-    if help_text.returncode or b"--token-file" not in help_text.stdout + help_text.stderr:
-        raise ValueError("Install a cloudflared version with --token-file support (2025.4.0 or later)")
-
-    with token_file.expanduser().open("rb") as source:
-        raw = source.read(32_001)
-    token = raw.strip()
-    if not token or len(raw) > 32_000 or any(value <= 32 or value >= 127 for value in token):
-        raise ValueError("The Tunnel token file must contain just the token on one line")
-
     stable_runtime = managed / "hosting.py"
     stable_token = managed / "tunnel.token"
     cloud_config = managed / "cloudflared.yml"
     launch_script = managed / "connector.py"
     state_file = managed / "service-settings.json"
     origin = [sys.executable, str(stable_runtime), "--config", str(config), "serve", "--port", str(port)]
-    connector = [sys.executable, str(launch_script), cloudflared, str(cloud_config), str(stable_token)]
     if sys.platform.startswith("linux"):
         paths = [config_home / "systemd/user" / name for name in SYSTEMD_NAMES]
-        documents = [systemd_unit(origin, "Report publisher loopback origin"),
-                     systemd_unit(connector, "Cloudflare Tunnel for reports",
-                                  f"Requires={SYSTEMD_NAMES[0]}\nAfter={SYSTEMD_NAMES[0]}\n")]
     else:
         paths = [Path.home() / "Library/LaunchAgents" / f"{label}.plist" for label in LAUNCHD_LABELS]
-        documents = [launch_agent(label, command) for label, command in zip(LAUNCHD_LABELS, (origin, connector))]
 
     with setup_lock(managed):
         for path in paths:
@@ -193,14 +175,32 @@ def install_services(config_home, managed, config, token_file, publisher, port):
         if previous.get("port") != port and port_open(port):
             raise ValueError(f"Origin port {port} is already in use. Select a different port.")
 
-        if sys.platform.startswith("linux"):
+        if token_file is None and not stable_token.is_file():
+            raise ValueError("Supply --token-file with the local Tunnel token for the first setup")
+        with (token_file or stable_token).expanduser().open("rb") as source:
+            raw = source.read(32_001)
+        token = raw.strip()
+        if not token or len(raw) > 32_000 or any(value <= 32 or value >= 127 for value in token):
+            raise ValueError("The Tunnel token file must contain just the token on one line")
+
+        linux = sys.platform.startswith("linux")
+        if linux:
             start, stop, restore = systemd_actions([executable("systemctl"), "--user"], paths)
         else:
             start, stop, restore = launchd_actions(executable("launchctl"), f"gui/{os.getuid()}", paths)
+        cloudflared = resolve_cloudflared(managed, update=update_cloudflared)
+        connector = [sys.executable, str(launch_script), str(cloudflared), str(cloud_config), str(stable_token)]
+        if linux:
+            documents = [systemd_unit(origin, "Report publisher loopback origin"),
+                         systemd_unit(connector, "Cloudflare Tunnel for reports",
+                                      f"Requires={SYSTEMD_NAMES[0]}\nAfter={SYSTEMD_NAMES[0]}\n")]
+        else:
+            documents = [launch_agent(label, command) for label, command in zip(LAUNCHD_LABELS, (origin, connector))]
 
         files = {stable_runtime: publisher.read_bytes(), stable_token: token + b"\n",
                  cloud_config: b"{}\n", launch_script: Path(__file__).with_name("connector.py").read_bytes(),
                  state_file: (json.dumps({"config": str(config), "port": port}) + "\n").encode("utf-8")}
+        files[config] = profile_contents
         files.update(zip(paths, documents))
         backups = {path: path.read_bytes() if path.exists() else None for path in files}
         try:

@@ -4,6 +4,11 @@
 
 Future changes are recorded here, with the associated plugin and any compatibility or migration impact.
 
+## 0.3.1 · 2026-12-09
+
+- Visual Reports 0.2.1 defaults to account-level Tunnel setup and installs a verified personal copy of cloudflared when needed.
+- Connectors explicitly use HTTP/2 to reach Cloudflare. Confirm the full hostname-to-localhost route on first setup. Reapply existing managed services with the saved token after upgrading.
+
 ## 0.3.0 · 2026-12-09
 
 - Visual Reports 0.2.0 remembers the personal site folder, HTTPS URL, default project and optional origin in a per-user JSON settings file.

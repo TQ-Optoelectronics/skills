@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -148,29 +149,35 @@ def read_settings(path):
     return raw
 
 
-def write_private(path, content):
+def write_private(path, content, mode=0o600):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     handle = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
     pending = Path(handle.name)
     try:
         with handle:
             handle.write(content)
+        if os.name != "nt":
+            pending.chmod(mode)
         pending.replace(path)
     finally:
         pending.unlink(missing_ok=True)
 
 
-def save_settings(args):
+def settings_contents(args):
     values = {field: str(getattr(args, field)) for field in SITE_FIELDS if getattr(args, field, None) is not None}
-    write_private(args.config, (json.dumps(values, indent=2) + "\n").encode("utf-8"))
+    return (json.dumps(values, indent=2) + "\n").encode("utf-8")
+
+
+def save_settings(args):
+    write_private(args.config, settings_contents(args))
     print(f"Saved publishing settings at {args.config}")
 
 
 def tunnel_origin(origin_url, port):
     if origin_url:
         current = urlsplit(origin_url)
-        if current.scheme != "http" or current.hostname != "127.0.0.1" or current.port is None:
-            raise ValueError("The managed Tunnel uses an HTTP origin on 127.0.0.1 with an explicit port")
+        if current.scheme != "http" or current.hostname not in {"127.0.0.1", "localhost"} or current.port is None:
+            raise ValueError("Use an HTTP origin at localhost:<port> or 127.0.0.1:<port>")
         if port is None:
             port = current.port
     if port is None:
@@ -178,6 +185,27 @@ def tunnel_origin(origin_url, port):
     if not 1 <= port <= 65535:
         raise ValueError("Tunnel origin port must be between 1 and 65535")
     return f"http://127.0.0.1:{port}", port
+
+
+def choose_tunnel_route(public_url, origin_url, port):
+    if origin_url is None and port is None:
+        example = f"{public_url} -> localhost:8000"
+        if sys.stdin is None or not sys.stdin.isatty():
+            raise ValueError(f"Confirm the Cloudflare route ({example}). Pass --port after confirmation or save --origin-url with configure.")
+        try:
+            answer = input(f"Cloudflare Tunnel route [{example}]: ").strip() or example
+        except EOFError as exc:
+            raise ValueError("Cloudflare Tunnel route confirmation canceled") from exc
+        hostname, separator, local = answer.replace("→", "->", 1).partition("->")
+        hostname, local = hostname.strip(), local.strip()
+        if not separator or not hostname or not local:
+            raise ValueError("Enter a route as https://your-hostname -> localhost:port")
+        public_url = site_url(hostname if "://" in hostname else "https://" + hostname)
+        if urlsplit(public_url).scheme != "https":
+            raise ValueError("The published hostname requires HTTPS")
+        origin_url = site_url(local if "://" in local else "http://" + local)
+    origin, port = tunnel_origin(origin_url, port)
+    return public_url, origin, port
 
 
 def main():
@@ -189,8 +217,9 @@ def main():
     server.add_argument("--port", type=int, default=8000)
     setup = commands.add_parser("configure", help="save personal publishing settings")
     tunnel = commands.add_parser("install-tunnel", help="install user-level origin and Cloudflare Tunnel services")
-    tunnel.add_argument("--token-file", type=Path, required=True, help="path to the locally stored Cloudflare Tunnel token")
-    tunnel.add_argument("--port", type=int, help="loopback origin port (configured port or 8000)")
+    tunnel.add_argument("--token-file", type=Path, help="local Tunnel token file (defaults to the saved token)")
+    tunnel.add_argument("--port", type=int, help="confirmed loopback port; otherwise reuse the saved route or prompt")
+    tunnel.add_argument("--update-cloudflared", action="store_true", help="refresh the account-local cloudflared binary")
     publisher = commands.add_parser("publish")
     publisher.add_argument("html", type=Path)
     publisher.add_argument("--slug", type=key, required=True)
@@ -223,10 +252,11 @@ def main():
 
             if "root" not in saved or args.root != saved["root"].resolve():
                 parser.error("Run configure with the site root before installing the Tunnel")
-            args.origin_url, port = tunnel_origin(args.origin_url, args.port)
+            args.public_url, args.origin_url, port = choose_tunnel_route(args.public_url, args.origin_url, args.port)
             install_services(config_directory().resolve(), default_config().parent.resolve() / "tunnel",
-                             args.config, args.token_file, Path(__file__).resolve(), port)
-            save_settings(args)
+                             args.config, args.token_file, Path(__file__).resolve(), port,
+                             settings_contents(args), update_cloudflared=args.update_cloudflared)
+            print(f"Saved publishing settings at {args.config}")
             print(f"User services installed and origin ready. Check the connector and route {args.public_url} to {args.origin_url} in Cloudflare.")
         else:
             if args.verify is None:

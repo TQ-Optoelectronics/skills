@@ -108,6 +108,25 @@ class ReportHostingTest(unittest.TestCase):
         self.assertIn("configure", result.stderr)
         self.assertFalse(self.output.exists())
 
+    def test_noninteractive_tunnel_setup_requires_a_confirmed_route(self):
+        self.configure()
+        result = self.run_hosting("install-tunnel")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("https://reports.example.invalid -> localhost:8000", result.stderr)
+        self.assertIn("--port", result.stderr)
+
+    def test_interactive_route_can_set_the_personal_hostname_and_loopback_port(self):
+        import importlib.util
+        from types import SimpleNamespace
+
+        spec = importlib.util.spec_from_file_location("report_route_test", SCRIPT)
+        publisher = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(publisher)
+        with (patch.object(sys, "stdin", SimpleNamespace(isatty=lambda: True)),
+              patch("builtins.input", return_value="photos.example.invalid -> localhost:8512")):
+            result = publisher.choose_tunnel_route("https://reports.example.invalid", None, None)
+        self.assertEqual(result, ("https://photos.example.invalid", "http://127.0.0.1:8512", 8512))
+
     def test_custom_profile_and_no_verify_override(self):
         profile = self.root.parent / "other settings.json"
         result = self.run_hosting("--config", str(profile), "--root", str(self.root),

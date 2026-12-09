@@ -23,7 +23,7 @@ Retrieve video captions or prepare local speech-to-text for YouTube, Douyin and 
 - [`extract-video-transcript`](../plugins/media-transcripts/skills/extract-video-transcript/SKILL.md) — 擷取抖音或 YouTube 單支影片字幕，或轉錄本機影片與音訊，用於整理重點、提取引文或取得逐字稿。只處理 YouTube 時可用較專門的 YouTube Skill。
 - [`extract-youtube-transcript`](../plugins/media-transcripts/skills/extract-youtube-transcript/SKILL.md) — 用 yt-dlp 取得 YouTube 單支影片的字幕、逐字稿或中繼資料。依序嘗試人工字幕、自動字幕、翻譯字幕，缺字幕時保留音訊供本機語音辨識。
 
-## visual-reports · 0.2.0
+## visual-reports · 0.2.1
 
 Create evidence-based Traditional Chinese HTML reports and publish approved reports to a configured static site.
 

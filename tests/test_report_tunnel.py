@@ -1,5 +1,8 @@
 """Verify user-level service provisioning with fake service managers."""
 from contextlib import nullcontext
+import hashlib
+import io
+import json
 import importlib
 import os
 import plistlib
@@ -29,7 +32,7 @@ class ReportTunnelTest(unittest.TestCase):
         with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
             self.tunnel = importlib.import_module("tunnel")
 
-    def run_provisioning(self, platform, port=8123, startup_error=None):
+    def run_provisioning(self, platform, port=8123, startup_error=None, use_saved_token=False):
         calls = []
 
         def simulate(command, **kwargs):
@@ -49,8 +52,9 @@ class ReportTunnelTest(unittest.TestCase):
               patch.object(self.tunnel, "setup_lock", return_value=nullcontext()),
               patch.object(self.tunnel, "port_open", return_value=False),
               patch.object(self.tunnel, "wait_for_origin", side_effect=startup_error)):
-            self.tunnel.install_services(self.root, self.managed, self.config, self.input_token,
-                                         SCRIPTS / "hosting.py", port)
+            self.tunnel.install_services(self.root, self.managed, self.config, None if use_saved_token else self.input_token,
+                                         SCRIPTS / "hosting.py", port,
+                                         json.dumps({"origin_url": f"http://127.0.0.1:{port}"}).encode())
         return calls
 
     def test_systemd_user_services_use_token_file_and_copy_stable_runtime(self):
@@ -90,6 +94,7 @@ class ReportTunnelTest(unittest.TestCase):
         unit = self.root / "systemd/user/skill-lifecycle-report-origin.service"
         self.assertIn(b"8123", unit.read_bytes())
         self.assertNotIn(b"8124", unit.read_bytes())
+        self.assertIn("8123", self.config.read_text(encoding="utf-8"))
 
     def test_second_profile_cannot_take_over_existing_services(self):
         self.run_provisioning("linux")
@@ -104,7 +109,7 @@ class ReportTunnelTest(unittest.TestCase):
         with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
             connector = importlib.import_module("connector")
         with (patch.object(sys, "argv", ["connector.py", "/usr/bin/cloudflared", "empty.yml", "tunnel.token"]),
-              patch.dict(os.environ, {"TUNNEL_TOKEN": "synthetic-inherited-token"}),
+              patch.dict(os.environ, {"TUNNEL_TOKEN": "synthetic-inherited-token", "TUNNEL_TRANSPORT_PROTOCOL": "quic", "TUNNEL_LOGLEVEL": "debug"}, clear=True),
               patch.object(os, "execve") as execute):
             connector.main()
         executable, argv, env = execute.call_args.args
@@ -112,6 +117,54 @@ class ReportTunnelTest(unittest.TestCase):
         self.assertEqual(argv[-2:], ["--token-file", "tunnel.token"])
         self.assertIn("empty.yml", argv)
         self.assertNotIn("TUNNEL_TOKEN", env)
+        self.assertNotIn("TUNNEL_TRANSPORT_PROTOCOL", env)
+        self.assertNotIn("TUNNEL_LOGLEVEL", env)
+        self.assertEqual(argv[argv.index("--protocol") + 1], "http2")
+
+    def test_refresh_reuses_the_approved_profiles_saved_token(self):
+        self.run_provisioning("linux")
+        self.input_token.unlink()
+        self.run_provisioning("linux", use_saved_token=True)
+        self.assertEqual((self.managed / "tunnel.token").read_bytes().strip(), self.secret)
+
+    def test_missing_cloudflared_bootstraps_a_verified_user_binary(self):
+        with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
+            bootstrap = importlib.import_module("cloudflared_install")
+        binary = b"synthetic test binary"
+        asset = "cloudflared-linux-arm64"
+        base = "https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/"
+        release = {"tag_name": "2026.12.0", "assets": [{"name": asset, "size": len(binary),
+            "browser_download_url": base + asset, "digest": "sha256:" + hashlib.sha256(binary).hexdigest()}]}
+        with (patch.object(bootstrap.sys, "platform", "linux"),
+              patch.object(bootstrap.platform, "machine", return_value="aarch64"),
+              patch.object(bootstrap.shutil, "which", return_value=None),
+              patch.object(bootstrap, "supports_token_file", return_value=True),
+              patch.object(bootstrap, "urlopen", side_effect=[
+                  io.BytesIO(json.dumps(release).encode()), io.BytesIO(b"0" * len(binary)),
+                  io.BytesIO(json.dumps(release).encode()), io.BytesIO(binary)])):
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                bootstrap.resolve_cloudflared(self.managed)
+            self.assertFalse((self.managed / "bin").exists())
+            installed = bootstrap.resolve_cloudflared(self.managed)
+        self.assertEqual(installed, self.managed / "bin" / f"2026.12.0-{hashlib.sha256(binary).hexdigest()}" / "cloudflared")
+        self.assertEqual(installed.read_bytes(), binary)
+        if os.name != "nt":
+            self.assertEqual(installed.stat().st_mode & 0o777, 0o700)
+
+    def test_cached_connector_versions_sort_numerically_and_allow_refresh(self):
+        with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
+            bootstrap = importlib.import_module("cloudflared_install")
+        paths = [self.managed / "bin" / (version + "-" + "0" * 64) / "cloudflared"
+                 for version in ("2026.9.1", "2026.12.0")]
+        for path in paths:
+            path.parent.mkdir(parents=True)
+            path.touch()
+        with (patch.object(bootstrap, "supports_token_file", return_value=True),
+              patch.object(bootstrap, "download_binary", return_value=paths[1]) as download):
+            self.assertEqual(bootstrap.resolve_cloudflared(self.managed), paths[1])
+            download.assert_not_called()
+            self.assertEqual(bootstrap.resolve_cloudflared(self.managed, update=True), paths[1])
+            download.assert_called_once_with(self.managed / "bin")
 
     def test_unmanaged_service_is_not_replaced(self):
         unit = self.root / "systemd/user/skill-lifecycle-report-origin.service"
