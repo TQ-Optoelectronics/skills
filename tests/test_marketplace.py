@@ -129,11 +129,14 @@ class MarketplaceTest(unittest.TestCase):
     def test_local_configuration_refreshes_links_without_network(self):
         self.run_tool("generate")
         self.run_tool("configure", "--organization", "sample-org", "--repository", "sample-repo",
-                      "--maintainer", "Sample Team", "--email", "skills@example.org")
+                      "--maintainer", "Sample Team", "--email", "skills@example.org", "--release-branch", "stable")
         meta = self.read(SKILL / "references/lifecycle.json")
         self.assertEqual(meta["repository"], "https://github.com/sample-org/sample-repo")
         self.assertEqual(meta["maintainer"]["email"], "skills@example.org")
         self.assertTrue(meta["source_url"].endswith("/" + (SKILL / "SKILL.md").as_posix()))
+        for readme in ("README.md", "README.en.md"):
+            contents = (self.root / readme).read_text(encoding="utf-8")
+            self.assertIn("https://github.com/sample-org/sample-repo/archive/refs/heads/stable.zip", contents)
         self.run_tool("check")
 
     def test_yaml_duplicate_keys_fail_validation(self):
@@ -271,8 +274,9 @@ class MarketplaceTest(unittest.TestCase):
     def test_display_name_regenerates_localized_readme(self):
         self.run_tool("configure", "--name", "fixture-collection", "--display-name", "Fixture Collection")
         self.assertIn("# Fixture Collection", (self.root / "README.md").read_text(encoding="utf-8"))
-        self.assertIn("marketplace-maintenance@fixture-collection",
+        self.assertIn("**Fixture Collection** in the marketplace picker",
                       (self.root / "README.en.md").read_text(encoding="utf-8"))
+        self.assertEqual(self.read(CODEX)["name"], "fixture-collection")
 
 
 if __name__ == "__main__":

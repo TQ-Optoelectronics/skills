@@ -2,31 +2,26 @@
 
 Distribute and maintain reusable skills across agent hosts. [繁體中文](README.md)
 
+## Mac quick-start (Codex Desktop)
+
+1. Download the [marketplace ZIP](https://github.com/TQ-Optoelectronics/skills/archive/refs/heads/master.zip) and double-click it in Finder to unzip it.
+2. In the ChatGPT desktop app, switch to **Codex**. Next to **Projects** in the sidebar, click **+**, then choose **Local → Next**. In **Source folders**, add the extracted folder that contains `README.md`, `marketplace.json`, and `plugins`. Click **Create project**.
+3. Quit the app with **⌘Q** and reopen it. Return to your local project and open **Plugins** from the sidebar. Choose **Skill Lifecycle Marketplace** in the marketplace picker, then click **Install** for both **media-transcripts** and **visual-reports**. Together they contain all five Skills.
+4. Start a new chat from that project. Type `$extract-youtube-transcript`, select the Skill, and paste a YouTube link. For an illustrated report, select `$report-writing-policy`.
+
+If the marketplace is missing, confirm the project points to the extracted root folder, then restart the app. [OpenAI's desktop marketplace guide](https://developers.openai.com/plugins/build/plugins#build-your-own-curated-plugin-list)
+
 ## Available Plugins
 
 - **Media Transcripts** (`media-transcripts`) includes `extract-youtube-transcript` and `extract-video-transcript`.
 - **Visual Reports** (`visual-reports`) includes `report-writing-policy`, `create-and-publish-report` and `publish-report`.
 - **Marketplace Maintenance** (`marketplace-maintenance`) includes `skill-manager` for managing the catalog.
+
 The generated catalog lists versions, descriptions, maintainer contact and license status. [Catalog](docs/catalog.md)
 
-## Install and use
+## Other platforms
 
-1. Get an intact copy of the marketplace folder. After publication, use the public repository's **Download ZIP** or the Release’s **Source code (zip)**. Public downloads are available in a browser. Account requirements for installation depend on the host.
-2. With **Codex**, open the marketplace project in the ChatGPT desktop app in Work or Codex, restart as needed, and select **Skill Lifecycle Marketplace** in the Plugins Directory. Recent Codex CLI builds also offer install commands.
-3. With **Claude Code**, enter the shell commands below or use `/plugin` to choose a marketplace and install the package.
-4. Open a new session and ask “Use skill-manager to review this skill's version, dependencies and validation steps.” Codex can select `$skill-manager`. Claude Code can invoke `/marketplace-maintenance:skill-manager`.
-
-```text
-codex plugin marketplace add /path/to/skill-marketplace
-codex plugin list --marketplace skill-lifecycle-marketplace --available --json
-codex plugin add marketplace-maintenance@skill-lifecycle-marketplace
-
-claude plugin marketplace add /path/to/skill-marketplace
-claude plugin install marketplace-maintenance@skill-lifecycle-marketplace
-claude plugin list
-```
-
-Replace the sample path with the actual folder. Quote paths containing spaces, including PowerShell paths. After publication, replace the path with the GitHub `organization/repository` shown in the catalog. ChatGPT web plugin access and individual Skill uploads depend on plan and workspace access. Enterprise admins can import an eligible marketplace from GitHub. [Installation guide](docs/install.md) · [Compatibility matrix](docs/compatibility.md)
+For Codex CLI, Claude Code, or Enterprise workspaces, see the [installation guide](docs/install.md) and [compatibility matrix](docs/compatibility.md).
 
 ## Update, roll back, or remove
 
