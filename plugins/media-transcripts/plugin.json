@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "media-transcripts",
-  "version": "0.2.0",
-  "description": "Retrieve video captions or prepare local speech-to-text for YouTube, Douyin and local media.",
+  "version": "0.3.0",
+  "description": "Retrieve video captions or prepare local speech-to-text for YouTube, Douyin, Bilibili and local media.",
   "author": {
     "name": "CW-B-W",
     "email": "cw.brad.wang@gmail.com"

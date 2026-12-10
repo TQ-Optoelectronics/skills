@@ -35,6 +35,8 @@ def build_parser():
     parser.add_argument("--language", default=None,
                         help="force a speech language such as zh; empty means detect")
     parser.add_argument("--browser", default=None, help="path to a Chromium based browser")
+    parser.add_argument("--no-sandbox", action="store_true",
+                        help="skip the sandbox probe in a trusted, isolated Linux container")
     parser.add_argument("--headed", action="store_true", help="show the browser window")
     parser.add_argument("--wait", type=int, default=40, help="seconds to wait for the payload")
     parser.add_argument("--warmup", type=int, default=9,

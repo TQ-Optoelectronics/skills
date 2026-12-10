@@ -109,6 +109,42 @@ class MediaTranscripts(unittest.TestCase):
                         core.video_id(link)
             opener.open.assert_called_once()
 
+    def test_douyin_fallback_requires_linux_sandbox_diagnostic(self):
+        browser = script(DOUYIN, "browser")
+        for platform, diagnostic, expected_modes in (
+            ("Linux", "FATAL: Zygote process exited prematurely", [False, True, True]),
+            ("Linux", "browser hit a timeout", [False]),
+            ("Darwin", "FATAL: Zygote process exited prematurely", [False]),
+            ("Windows", "FATAL: Zygote process exited prematurely", [False]),
+        ):
+            with self.subTest(platform=platform, diagnostic=diagnostic):
+                browser.SANDBOX_FALLBACKS.clear()
+                attempts = []
+
+                def launch(*args, stderr, no_sandbox, **kwargs):
+                    attempts.append(no_sandbox)
+                    stderr.write(diagnostic.encode())
+                    stderr.flush()
+                    return SimpleNamespace(ready=no_sandbox)
+
+                def ready(port, process, timeout):
+                    if not process.ready:
+                        raise browser.CDPError("unavailable")
+                    return "ws://127.0.0.1:9999/devtools/browser/fixture"
+
+                with (patch.object(browser.platform, "system", return_value=platform),
+                      patch.object(browser, "launch", side_effect=launch),
+                      patch.object(browser, "stop"),
+                      patch.object(browser, "devtools_ws", side_effect=ready)):
+                    if len(expected_modes) == 1:
+                        with self.assertRaises(browser.CDPError), browser.ready("chromium"):
+                            pass
+                    else:
+                        for _ in range(2):
+                            with browser.ready("chromium") as endpoint:
+                                self.assertTrue(endpoint.startswith("ws://127.0.0.1"))
+                self.assertEqual(attempts, expected_modes)
+
     def test_douyin_devtools_preserves_network_events_during_navigation(self):
         devtools = script(DOUYIN, "cdp")
         event = {"method": "Network.requestWillBeSent", "sessionId": "fixture"}
@@ -126,7 +162,7 @@ class MediaTranscripts(unittest.TestCase):
         aweme = {"aweme_id": identifier, "video": {
             "subtitle_infos": [{"url": "https://www.douyin.com/example.vtt"}],
         }}
-        args = SimpleNamespace(browser=None, headed=False, retries=1, warmup=0, wait=1,
+        args = SimpleNamespace(browser=None, headed=False, no_sandbox=False, retries=1, warmup=0, wait=1,
                                info_only=False, keep_raw=False, transcript=True, media="audio", asr="off")
         captions = VTT + "\n00:00:08.000 --> 00:00:10.000\nHello &amp; world.\n"
         with tempfile.TemporaryDirectory() as temp, \

@@ -17,13 +17,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import browser  # noqa: E402
 import subtitles  # noqa: E402
-from cdp import CDP, CDPError, devtools_ws  # noqa: E402
+from cdp import CDP, CDPError  # noqa: E402
 
 DETAIL_PATH = "/aweme/v1/web/aweme/detail/"
 DOUYIN_HOSTS = {"douyin.com", "www.douyin.com", "v.douyin.com", "m.douyin.com", "www.iesdouyin.com", "iesdouyin.com"}
@@ -156,23 +155,18 @@ def subtitle_tracks(aweme):
 # ------------------------------------------------------------------ browser
 
 
-def fetch_aweme(video_id, executable, headless=True, warmup=9, wait=40):
+def fetch_aweme(video_id, executable, headless=True, warmup=9, wait=40, no_sandbox=False):
     """Use a fresh profile and read the public video detail the page receives."""
-    with TemporaryDirectory(prefix="douyin-transcript-") as directory:
-        port = browser.free_port()
-        process = browser.launch(executable, port, directory, headless=headless)
-        try:
-            return capture_detail(port, process, video_id, warmup, wait)
-        finally:
-            browser.stop(process)
+    with browser.ready(executable, headless=headless, no_sandbox=no_sandbox) as endpoint:
+        return capture_detail(endpoint, video_id, warmup, wait)
 
 
-def capture_detail(port, process, video_id, warmup, wait):
+def capture_detail(endpoint, video_id, warmup, wait):
     cdp = None
     target = None
     trail = []
     try:
-        cdp = CDP(devtools_ws(port, process))
+        cdp = CDP(endpoint)
         target = cdp.call("Target.createTarget", {"url": "about:blank"})["targetId"]
         session = cdp.call("Target.attachToTarget", {"targetId": target, "flatten": True})["sessionId"]
         cdp.call("Page.enable", None, session)
@@ -361,7 +355,7 @@ def run_once(args, target_id, out_dir):
     for attempt in range(1, args.retries + 1):
         note(f"  attempt {attempt}/{args.retries}")
         aweme, trail = fetch_aweme(target_id, executable, headless=not args.headed,
-                                   warmup=args.warmup, wait=args.wait)
+                                   warmup=args.warmup, wait=args.wait, no_sandbox=args.no_sandbox)
         if aweme:
             break
         for line in trail[-3:]:

@@ -15,7 +15,7 @@
     {
       "name": "media-transcripts",
       "source": "./plugins/media-transcripts",
-      "description": "Retrieve video captions or prepare local speech-to-text for YouTube, Douyin and local media.",
+      "description": "Retrieve video captions or prepare local speech-to-text for YouTube, Douyin, Bilibili and local media.",
       "category": "Research"
     },
     {

@@ -10,7 +10,7 @@
    - **Git ref** `master`
    - **Sparse paths** 留空。
 3. 點 **Add marketplace**。在 **Skill Lifecycle Marketplace** 市集中分別點 **media-transcripts** 和 **visual-reports** 的 **Install**。
-4. 開啟新的 Codex 對話，貼上 YouTube 或抖音連結（可貼整段分享文案），請 Codex 讀取逐字稿與整理重點。也可選取 `$extract-video-transcript`。撰寫圖解報告時可選 `$report-writing-policy`。
+4. 開啟新的 Codex 對話，貼上 YouTube、抖音或 B 站連結（可貼整段分享文案），請 Codex 讀取逐字稿與整理重點。也可選取 `$extract-video-transcript`。撰寫圖解報告時可選 `$report-writing-policy`。
 
 ### 從 GitHub 更新
 
@@ -18,7 +18,7 @@
 
 ## 可用 Plugins
 
-- **Media Transcripts**（`media-transcripts`）提供共用入口 `extract-video-transcript`，以及專用的 `extract-youtube-transcript` 和 `extract-douyin-transcript`。
+- **Media Transcripts**（`media-transcripts`）提供共用入口 `extract-video-transcript`，以及專用的 `extract-youtube-transcript`、`extract-douyin-transcript` 和 `extract-bilibili-transcript`。
 - **Visual Reports**（`visual-reports`）提供 `report-writing-policy`、`create-and-publish-report` 和 `publish-report`。
 - **Marketplace Maintenance**（`marketplace-maintenance`）提供維護清單用的 `skill-manager`。
 

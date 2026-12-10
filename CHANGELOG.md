@@ -4,6 +4,12 @@
 
 Future changes are recorded here, with the associated plugin and any compatibility or migration impact.
 
+## 0.5.0 · 2026-12-10
+
+- Media Transcripts 0.3.0 adds Bilibili captions, multipart selection, and local speech recognition when captions are unavailable.
+- Douyin retries Chromium without its sandbox only after a matching Linux startup diagnostic or when explicitly requested.
+- Visual Reports 0.2.3 can reuse an existing static document root and sends a User-Agent for origin and public verification.
+
 ## 0.4.0 · 2026-12-10
 
 - Media Transcripts 0.2.0 adds `extract-douyin-transcript`. The shared transcript workflow accepts a YouTube or Douyin URL or pasted share text and uses local speech recognition when Douyin captions are unavailable.

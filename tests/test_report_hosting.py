@@ -49,6 +49,15 @@ class ReportHostingTest(unittest.TestCase):
         self.assertEqual(result["url"], "https://reports.example.invalid/research/example/")
         self.assertEqual(self.output.read_bytes(), self.page.read_bytes())
 
+    def test_existing_document_root_is_used_directly(self):
+        self.root.mkdir()
+        self.configure("--origin-url", "http://127.0.0.1:61234")
+        result = self.run_hosting("publish", str(self.page), "--slug", "example", "--no-verify")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        target = self.root / "research/example/index.html"
+        self.assertEqual(target.read_bytes(), self.page.read_bytes())
+        self.assertFalse((self.root / "public").exists())
+
     def test_retries_identical_bytes_and_protects_existing_reports(self):
         initial = self.publish()
         self.assertEqual(self.publish()["sha256"], initial["sha256"])
@@ -89,7 +98,9 @@ class ReportHostingTest(unittest.TestCase):
         spec.loader.exec_module(publisher)
         requests = []
 
-        def respond(url, timeout):
+        def respond(request, timeout):
+            self.assertEqual(request.get_header("User-agent"), "Mozilla/5.0 (compatible; publish-report)")
+            url = request.full_url
             requests.append(url)
             response = io.BytesIO(self.page.read_bytes())
             response.status = 200

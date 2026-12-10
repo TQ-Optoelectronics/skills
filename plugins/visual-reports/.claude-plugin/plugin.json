@@ -1,6 +1,6 @@
 {
   "name": "visual-reports",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Create evidence-based Traditional Chinese HTML reports and publish approved reports to a configured static site.",
   "author": {
     "name": "CW-B-W",

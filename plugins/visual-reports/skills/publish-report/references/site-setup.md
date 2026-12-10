@@ -2,7 +2,7 @@
 
 ## 1. Save the site once
 
-On the hosting computer, choose a writable site directory, a personal HTTPS hostname, and a default project. The publisher creates `<site-root>/public/<project>/<slug>/index.html`. Replace the example values with your own.
+On the hosting computer, choose a writable site directory, a personal HTTPS hostname, and a default project. For a managed site, choose a new site directory or create its `public/` folder. The publisher writes under `public/` for new sites and sites that already have that folder. Replace the example values with your own.
 
 ```text
 python "<skill-dir>/scripts/hosting.py" --root "<absolute-site-root>" configure --public-url https://reports.example.org --project research
@@ -26,7 +26,13 @@ On **Linux**, the installer enables `skill-lifecycle-report-origin.service` and 
 
 ### Existing static site
 
-You can use an existing HTTPS static host and point its document root to `<site-root>/public`. Configure the server's origin URL with `configure --origin-url <url>` to enable verification. For a manually run loopback origin, use `python "<skill-dir>/scripts/hosting.py" serve --port 8000`. A custom static host is also supported on Windows.
+If you already have a static host and HTTPS route, save the server’s current document root, public hostname, and loopback origin. Keep the existing origin and tunnel services in place and skip `install-tunnel`.
+
+```text
+python "<skill-dir>/scripts/hosting.py" --root "<existing-document-root>" configure --public-url https://reports.example.org --origin-url http://127.0.0.1:61234 --project reports
+```
+
+An existing directory without a `public/` child serves as the document root. If it already contains `public/`, the publisher uses that child. The report file is `<document-root>/<project>/<slug>/index.html` and the public URL ends in `/<project>/<slug>/`. This setup also works with a static server on Windows.
 
 ## 3. Publish from the saved settings
 

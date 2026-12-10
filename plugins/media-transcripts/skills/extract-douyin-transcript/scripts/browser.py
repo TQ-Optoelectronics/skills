@@ -3,10 +3,19 @@ from __future__ import annotations
 
 import os
 import platform
+import re
 import shutil
 import socket
 import subprocess
+import sys
+from contextlib import contextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory, TemporaryFile
+
+from cdp import CDPError, devtools_ws
+
+SANDBOX_FALLBACKS = set()
+SANDBOX_ERROR = re.compile(rb"no usable sandbox|failed to move to new namespace|zygote process exited prematurely", re.I)
 
 MAC_PATHS = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -79,9 +88,11 @@ def free_port():
         return probe.getsockname()[1]
 
 
-def launch(executable, port, profile, headless=True):
+def launch(executable, port, profile, headless=True, *, no_sandbox=False, stderr=None):
     """Start the browser with a loopback-only DevTools endpoint."""
     args = [str(executable)]
+    if no_sandbox and platform.system() == "Linux":
+        args.extend(["--no-sandbox", "--no-zygote"])
     if headless:
         args.append("--headless=new")
     args += [
@@ -99,7 +110,7 @@ def launch(executable, port, profile, headless=True):
     environment = dict(os.environ)
     if platform.system() == "Linux" and not environment.get("DISPLAY") and not headless:
         environment.setdefault("DISPLAY", ":0")
-    return subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    return subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=stderr,
                             env=environment)
 
 
@@ -118,3 +129,35 @@ def stop(process, grace=8):
             pass
     except OSError:
         pass
+
+
+@contextmanager
+def ready(executable, headless=True, no_sandbox=False):
+    linux = platform.system() == "Linux"
+    if no_sandbox and not linux:
+        raise ValueError("--no-sandbox is only supported on Linux")
+    fallback = no_sandbox or (linux and executable in SANDBOX_FALLBACKS)
+    while True:
+        with TemporaryDirectory(prefix="douyin-transcript-") as profile, TemporaryFile() as stderr:
+            port = free_port()
+            process = launch(executable, port, profile, headless=headless,
+                             no_sandbox=fallback, stderr=stderr)
+            try:
+                timeout = 6 if linux and not fallback else 30
+                endpoint = devtools_ws(port, process, timeout=timeout)
+            except CDPError:
+                stop(process)
+                stderr.seek(0)
+                if not linux or fallback or not SANDBOX_ERROR.search(stderr.read(65536)):
+                    raise
+                print("Chromium sandbox failed. Retrying with the sandbox disabled in a temporary profile.",
+                      file=sys.stderr)
+                fallback = True
+            else:
+                if fallback and not no_sandbox:
+                    SANDBOX_FALLBACKS.add(executable)
+                try:
+                    yield endpoint
+                finally:
+                    stop(process)
+                return

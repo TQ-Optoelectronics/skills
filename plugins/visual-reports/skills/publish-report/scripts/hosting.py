@@ -10,18 +10,22 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import urlsplit
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 KEY = r"[a-z0-9][a-z0-9._-]{0,79}"
 ROUTE = re.compile(rf"/({KEY})/({KEY})/(?:index\.html)?")
 LIMIT = 8_000_000
+VERIFY_USER_AGENT = "Mozilla/5.0 (compatible; publish-report)"
 SITE_FIELDS = ("root", "public_url", "project", "origin_url")
 
 
 def page(root, project, slug):
     public = root / "public"
-    target = public / project / slug / "index.html"
-    if target.resolve() != target or public.resolve() != public:
+    if public.is_symlink():
+        raise ValueError("Report path contains a symlink")
+    document_root = root if root.is_dir() and not public.exists() else public
+    target = document_root / project / slug / "index.html"
+    if target.resolve() != target:
         raise ValueError("Report path contains a symlink")
     return target
 
@@ -90,7 +94,8 @@ def publish(args):
     print(json.dumps({"file": str(target), "url": args.public_url + path, "sha256": expected}), flush=True)
     if args.verify:
         for base in (args.origin_url, args.public_url):
-            with urlopen(base + path, timeout=12) as response:
+            request = Request(base + path, headers={"User-Agent": VERIFY_USER_AGENT})
+            with urlopen(request, timeout=12) as response:
                 if response.status != 200 or response.geturl() != base + path:
                     raise ValueError(f"Unexpected response from {base}")
                 if hashlib.sha256(response.read(LIMIT + 1)).hexdigest() != expected:
@@ -210,7 +215,7 @@ def choose_tunnel_route(public_url, origin_url, port):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, help="site directory containing public/")
+    parser.add_argument("--root", type=Path, help="site directory or existing static document root")
     parser.add_argument("--config", type=Path, default=default_config(), help="local publishing settings file")
     commands = parser.add_subparsers(dest="command", required=True)
     server = commands.add_parser("serve")

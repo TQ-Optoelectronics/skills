@@ -25,20 +25,21 @@
       "review_sha256": "33ce6b0376e4e4e65d5d2161b4cb3033119553c3ede0d3679deccf09a5d318e9"
     },
     "media-transcripts": {
-      "version": "0.2.0",
-      "description": "Retrieve video captions or prepare local speech-to-text for YouTube, Douyin and local media.",
+      "version": "0.3.0",
+      "description": "Retrieve video captions or prepare local speech-to-text for YouTube, Douyin, Bilibili and local media.",
       "category": "Research",
       "status": "active",
       "release_review": "approved",
       "skills": [
+        "extract-bilibili-transcript",
         "extract-douyin-transcript",
         "extract-video-transcript",
         "extract-youtube-transcript"
       ],
-      "review_sha256": "29ae12ef0ab45604810a8900f663618170cb55f17f2660d5a95a5b8522fc3468"
+      "review_sha256": "21c0ae2954ef5eae33af5324713870c743106f6b732525a2a2f47e621a26c5ce"
     },
     "visual-reports": {
-      "version": "0.2.2",
+      "version": "0.2.3",
       "description": "Create evidence-based Traditional Chinese HTML reports and publish approved reports to a configured static site.",
       "category": "Writing",
       "status": "active",
@@ -48,7 +49,7 @@
         "create-and-publish-report",
         "publish-report"
       ],
-      "review_sha256": "79d770ab0eb958d52aa124cdcc8f6a486855842f0a51917201d26927f48b41af"
+      "review_sha256": "c559b925d6388e9f905f10aad676cfb21ae19cb1630e7785bc37ca98a9dbd293"
     }
   },
   "description": "Portable Agent Skills, local validation, feedback and lifecycle maintenance.",

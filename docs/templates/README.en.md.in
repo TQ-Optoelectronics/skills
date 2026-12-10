@@ -10,7 +10,7 @@ Distribute and maintain reusable skills across agent hosts. [繁體中文](READM
    - **Git ref** `{{release_branch}}`
    - **Sparse paths** Leave blank.
 3. Click **Add marketplace**. In the **{{display_name}}** catalog, click **Install** for **media-transcripts** and **visual-reports**.
-4. Start a new Codex chat. Paste a YouTube or Douyin link or the full share text, and ask Codex to read and summarize the transcript. You can also select `$extract-video-transcript` explicitly. For an illustrated report, select `$report-writing-policy`.
+4. Start a new Codex chat. Paste a YouTube, Douyin, or Bilibili link or the full share text, and ask Codex to read and summarize the transcript. You can also select `$extract-video-transcript` explicitly. For an illustrated report, select `$report-writing-policy`.
 
 ### Update from GitHub
 
@@ -18,7 +18,7 @@ Open **Plugins → Settings → Marketplace** and click **Upgrade** next to **{{
 
 ## Available Plugins
 
-- **Media Transcripts** (`media-transcripts`) includes the shared `extract-video-transcript` workflow and the source-specific `extract-youtube-transcript` and `extract-douyin-transcript` Skills.
+- **Media Transcripts** (`media-transcripts`) includes the shared `extract-video-transcript` workflow and the source-specific `extract-youtube-transcript`, `extract-douyin-transcript`, and `extract-bilibili-transcript` Skills.
 - **Visual Reports** (`visual-reports`) includes `report-writing-policy`, `create-and-publish-report` and `publish-report`.
 - **Marketplace Maintenance** (`marketplace-maintenance`) includes `skill-manager` for managing the catalog.
 

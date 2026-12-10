@@ -1,7 +1,7 @@
 {
   "skill": "extract-youtube-transcript",
   "plugin": "media-transcripts",
-  "plugin_version": "0.2.0",
+  "plugin_version": "0.3.0",
   "marketplace": "skill-lifecycle-marketplace",
   "status": "active",
   "repository": "https://github.com/TQ-Optoelectronics/skills",
