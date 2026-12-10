@@ -16,14 +16,15 @@ Maintain a cross-platform skill marketplace, from inventory and feedback through
 
 - [`skill-manager`](../plugins/marketplace-maintenance/skills/skill-manager/SKILL.md) — Maintain this Marketplace's source repository. Use for skill inventory, adoption, authoring, packaging, feedback and patch triage, manifests, validation, versioning, releases, rollback, and deprecation.
 
-## media-transcripts · 0.1.0
+## media-transcripts · 0.2.0
 
 Retrieve video captions or prepare local speech-to-text for YouTube, Douyin and local media.
 
-- [`extract-video-transcript`](../plugins/media-transcripts/skills/extract-video-transcript/SKILL.md) — 擷取抖音或 YouTube 單支影片字幕，或轉錄本機影片與音訊，用於整理重點、提取引文或取得逐字稿。只處理 YouTube 時可用較專門的 YouTube Skill。
+- [`extract-douyin-transcript`](../plugins/media-transcripts/skills/extract-douyin-transcript/SKILL.md) — 取得抖音單支影片的字幕或逐字稿，適用於抖音網址、短連結及含連結的完整分享文案。
+- [`extract-video-transcript`](../plugins/media-transcripts/skills/extract-video-transcript/SKILL.md) — 讀取使用者貼上的 YouTube 或抖音網址及分享文案，取得逐字稿供解讀、摘要、查找引文或製作報告，也可轉錄本機影片或音訊。
 - [`extract-youtube-transcript`](../plugins/media-transcripts/skills/extract-youtube-transcript/SKILL.md) — 用 yt-dlp 取得 YouTube 單支影片的字幕、逐字稿或中繼資料。依序嘗試人工字幕、自動字幕、翻譯字幕，缺字幕時保留音訊供本機語音辨識。
 
-## visual-reports · 0.2.1
+## visual-reports · 0.2.2
 
 Create evidence-based Traditional Chinese HTML reports and publish approved reports to a configured static site.
 

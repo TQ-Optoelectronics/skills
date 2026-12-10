@@ -1,5 +1,6 @@
 """Offline regression cases for the media transcript Skills; network is substituted only at yt-dlp."""
 import importlib.util
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -7,12 +8,13 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, Mock, patch
 
 
 BASE = Path(__file__).resolve().parents[1] / "plugins/media-transcripts/skills"
 YOUTUBE = BASE / "extract-youtube-transcript/scripts"
 VIDEO = BASE / "extract-video-transcript/scripts"
+DOUYIN = BASE / "extract-douyin-transcript/scripts"
 VTT = "WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nHello &amp; world.\n"
 SRT = "1\n00:00:01,000 --> 00:00:03,000\nHello &amp; world.\n"
 
@@ -74,6 +76,60 @@ class MediaTranscripts(unittest.TestCase):
                 self.assertEqual(value["source"], "manual_caption")
                 self.assertEqual(Path(value["transcript"]).read_text().strip(), "Hello & world.")
                 self.assertEqual(Path(value["subtitle"]).read_text(), VTT)
+
+    def test_douyin_share_text_routes_to_douyin_extractor(self):
+        module = script(VIDEO, "fetch_video")
+        link = "https://v.douyin.com/6Qexigeql3M/"
+        share = f"5.89 06/16 kPk:/ 拆解5個經典Harness {link} 複製此連結觀看！"
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(sys, "argv", ["fetch_video.py", share, "--out", directory,
+                                           "--js-runtimes", "node", "--asr-language", "zh"]), \
+                patch.object(module.subprocess, "run", return_value=SimpleNamespace(returncode=2)) as run:
+            self.assertEqual(module.main(), 2)
+        command = run.call_args.args[0]
+        self.assertEqual(Path(command[1]).name, "douyin_capture.py")
+        self.assertEqual(command[2:5], [link, "--out", directory])
+        self.assertEqual(command[5:], ["--asr-model", "small", "--language", "zh"])
+
+    def test_douyin_short_link_accepts_only_expected_video_redirects(self):
+        core = script(DOUYIN, "capture_core")
+        link = "https://v.douyin.com/fixture/"
+        for location, expected in [
+            ("https://www.iesdouyin.com/share/video/7713151570090659072/", "7713151570090659072"),
+            ("https://example.invalid/video/7713151570090659072/", None),
+        ]:
+            response = MagicMock()
+            response.__enter__.return_value.headers = {"Location": location}
+            opener = SimpleNamespace(open=Mock(return_value=response))
+            with patch.object(core.urllib.request, "build_opener", return_value=opener):
+                if expected:
+                    self.assertEqual(core.video_id(link), expected)
+                else:
+                    with self.assertRaises(ValueError):
+                        core.video_id(link)
+            opener.open.assert_called_once()
+
+    def test_douyin_captions_still_work_with_asr_disabled(self):
+        core = script(DOUYIN, "capture_core")
+        identifier = "7713151570090659072"
+        aweme = {"aweme_id": identifier, "video": {
+            "subtitle_infos": [{"url": "https://www.douyin.com/example.vtt"}],
+        }}
+        args = SimpleNamespace(browser=None, headed=False, retries=1, warmup=0, wait=1,
+                               info_only=False, keep_raw=False, transcript=True, media="audio", asr="off")
+        captions = VTT + "\n00:00:08.000 --> 00:00:10.000\nHello &amp; world.\n"
+        with tempfile.TemporaryDirectory() as temp, \
+                patch.object(core.browser, "find", return_value="fixture"), \
+                patch.object(core, "fetch_aweme", return_value=(aweme, [])), \
+                patch.object(core.urllib.request, "urlopen", return_value=io.BytesIO(captions.encode())), \
+                patch.object(core, "download") as download:
+            result, code = core.run_once(args, identifier, Path(temp))
+            self.assertEqual(code, 0)
+            self.assertEqual(result["source"], "douyin_caption")
+            self.assertIn("00:00:08,000", Path(result["subtitle"]).read_text())
+            self.assertEqual(Path(result["transcript"]).read_text().splitlines(),
+                             ["Hello & world.", "Hello & world."])
+            download.assert_not_called()
 
     def test_unknown_host_rejected_before_extraction(self):
         for scripts, name in ((YOUTUBE, "fetch_youtube.py"), (VIDEO, "fetch_video.py")):

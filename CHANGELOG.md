@@ -4,6 +4,12 @@
 
 Future changes are recorded here, with the associated plugin and any compatibility or migration impact.
 
+## 0.4.0 · 2026-12-10
+
+- Media Transcripts 0.2.0 adds `extract-douyin-transcript`. The shared transcript workflow accepts a YouTube or Douyin URL or pasted share text and uses local speech recognition when Douyin captions are unavailable.
+- Visual Reports 0.2.2 uses the shared video transcript workflow for both platforms.
+- The Codex Desktop quick-start shows the shared workflow and the existing Git marketplace upgrade path.
+
 ## 0.3.1 · 2026-12-09
 
 - Visual Reports 0.2.1 defaults to account-level Tunnel setup and installs a verified personal copy of cloudflared when needed.

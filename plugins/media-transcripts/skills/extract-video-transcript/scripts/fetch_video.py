@@ -129,20 +129,34 @@ def main():
     parser.add_argument("--asr-model", default="small")
     parser.add_argument("--asr-language")
     args = parser.parse_args()
-    url = urlsplit(args.url)
-    if url.scheme not in {"http", "https"} or url.hostname not in {
-        "youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"
-    }:
-        if url.scheme not in {"http", "https"} or url.hostname not in {
-            "douyin.com", "www.douyin.com", "v.douyin.com", "m.douyin.com"
-        }:
-            parser.error("Expected a YouTube or Douyin video URL")
-        args.platform = "douyin"
-    else:
-        args.platform = "youtube"
+    platforms = {
+        "youtube": {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"},
+        "douyin": {"douyin.com", "www.douyin.com", "v.douyin.com", "m.douyin.com", "www.iesdouyin.com", "iesdouyin.com"},
+    }
+    matches = {}
+    for link in re.findall(r'https?://[^\s<>"，。！？、]+', args.url, flags=re.IGNORECASE):
+        link = link.rstrip(".,!?;)]}）】」』")
+        try:
+            host = urlsplit(link).hostname
+        except ValueError:
+            continue
+        for platform, hosts in platforms.items():
+            if host in hosts:
+                matches[link] = platform
+    if len(matches) != 1:
+        parser.error("Expected a single YouTube or Douyin video URL")
+    args.url, args.platform = next(iter(matches.items()))
     args.out = args.out.resolve()
+    extractor = Path(__file__).resolve().parents[2] / "extract-douyin-transcript/scripts/douyin_capture.py"
+    if args.platform == "douyin" and not (args.cookies or args.cookies_from_browser) and extractor.is_file():
+        command = [sys.executable, str(extractor), args.url, "--out", str(args.out),
+                   "--asr-model", args.asr_model]
+        if args.asr_language:
+            command.extend(["--language", args.asr_language])
+        return subprocess.run(command, check=False).returncode
+
     try:
-        if args.platform == "douyin" and url.hostname == "v.douyin.com":
+        if args.platform == "douyin" and urlsplit(args.url).hostname == "v.douyin.com":
             with urlopen(args.url, timeout=20) as response:
                 target = urlsplit(response.geturl())
             match = re.fullmatch(r"/video/([0-9]{10,25})/?", target.path)
