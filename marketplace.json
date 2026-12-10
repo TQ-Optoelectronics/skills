@@ -35,7 +35,7 @@
         "extract-video-transcript",
         "extract-youtube-transcript"
       ],
-      "review_sha256": "0069210bf904cfaf9747efc6ee9f3c1d319bb9d9a1b95ee740d6732ecbe9b5ec"
+      "review_sha256": "29ae12ef0ab45604810a8900f663618170cb55f17f2660d5a95a5b8522fc3468"
     },
     "visual-reports": {
       "version": "0.2.2",

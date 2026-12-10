@@ -109,6 +109,17 @@ class MediaTranscripts(unittest.TestCase):
                         core.video_id(link)
             opener.open.assert_called_once()
 
+    def test_douyin_devtools_preserves_network_events_during_navigation(self):
+        devtools = script(DOUYIN, "cdp")
+        event = {"method": "Network.requestWillBeSent", "sessionId": "fixture"}
+        response = {"id": 1, "result": {"frameId": "fixture"}}
+        ws = Mock()
+        ws.recv.side_effect = [json.dumps(event), json.dumps(response), TimeoutError()]
+        with patch.object(devtools, "_connect", return_value=ws):
+            cdp = devtools.CDP("ws://127.0.0.1/devtools/browser/test")
+            self.assertEqual(cdp.call("Page.navigate"), response["result"])
+            self.assertEqual(cdp.next_event(1), event)
+
     def test_douyin_captions_still_work_with_asr_disabled(self):
         core = script(DOUYIN, "capture_core")
         identifier = "7713151570090659072"

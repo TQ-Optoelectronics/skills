@@ -16,6 +16,7 @@ import struct
 import time
 import urllib.error
 import urllib.request
+from collections import deque
 from urllib.parse import urlsplit
 
 MAX_FRAME = 1 << 26
@@ -174,6 +175,7 @@ class CDP:
         self.ws = _connect(ws_url, timeout)
         self.timeout = timeout
         self.counter = 0
+        self.events = deque()
 
     def send(self, method, params=None, session=None):
         self.counter += 1
@@ -198,6 +200,8 @@ class CDP:
                 break
             message = json.loads(raw)
             if message.get("id") != message_id:
+                if message.get("method") in {"Network.requestWillBeSent", "Network.loadingFinished"}:
+                    self.events.append(message)
                 continue
             if "error" in message:
                 raise CDPError(f"{method}: {message['error'].get('message')}")
@@ -206,6 +210,8 @@ class CDP:
 
     def next_event(self, wait):
         """Return the next protocol event, or None on timeout."""
+        if self.events:
+            return self.events.popleft()
         self.ws.settimeout(max(0.2, wait))
         try:
             raw = self.ws.recv()
